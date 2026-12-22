@@ -34,6 +34,7 @@ Made by Opened: [youtube.com/@OpenedYT](https://www.youtube.com/@OpenedYT)
 - **Brand kit:** your colors, font, logo and skin on a picture in one tap.
 - **Three versions and the YouTube preview:** make three thumbnails and titles for YouTube's Test and compare, and see them in a made-up feed on a computer, a phone or in the up next list, light or dark, two side by side.
 - **Share a scene:** save a scene as one file that a friend can open here.
+- **Voice studio:** drop in a recording or a video. It listens first and says what is wrong in plain words (hiss, echo, thin, boomy, clipping, harsh S), sets the sliders for you, and lets you hear before and after. Pick what kind of creator you are and which mic you use, or one of 13 presets, and save your own. One button sets YouTube loudness. It saves the fixed voice as a sound file, or puts it back into your video without touching the picture or the game sound on other tracks. Nothing is uploaded and it never uses an AI service. The noise remover is RNNoise, a small open-source one that runs on your device.
 - **Works without internet** after your first visit. Places, blocks and mobs you never used before need internet once.
 - **Commands:** every button has a command behind it. In the browser console, `OpenedStudios.run('help')` lists them all.
 

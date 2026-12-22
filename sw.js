@@ -1,6 +1,6 @@
 /* Keeps OpenedStudios working without internet. It stores this page's own files, and the textures the app loads from public repositories, in this browser only. */
 const PAGE = 'ostudios-page-1', TEX = 'ostudios-tex-1', KEEP = [PAGE, TEX];
-const OWN = ['./', 'manifest.webmanifest', 'icon.png'];
+const OWN = ['./', 'manifest.webmanifest', 'icon.png', 'voice/mediabunny.js', 'voice/rnnoise.js']; // the last two are the voice studio's file reader and noise remover
 self.addEventListener('install', e => e.waitUntil((async () => {
   const c = await caches.open(PAGE);
   await Promise.all(OWN.map(async u => { const r = await fetch(u, { cache: 'no-cache' }); if (r.ok) await c.put(u, r); }));
