@@ -72,7 +72,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--hot);justify-self
 #foot{padding:10px 16px;display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#0c1918}
 #outbtn{font-size:14px;padding:6px 4px}#png{background:var(--hot);color:#06201b;font-weight:500}
 #reset{grid-column:1/-1;min-height:36px;padding:4px;background:none;color:var(--dim)}#msg{grid-column:1/-1;margin:0;font-size:14px;color:var(--dim)}#msg:empty{display:none}.legal{grid-column:1/-1;margin:0;font-size:13px;line-height:1.35;color:var(--dim)}#about{grid-column:1/-1;background:none;min-height:32px;padding:2px;font-size:14px;text-decoration:underline;color:var(--ink)}#terms h2{font-size:18px;margin:16px 0 4px}#terms p{margin:0 0 8px;font-size:15px}#terms a{color:var(--hot)}
-.file{display:grid;place-content:center}.file input{position:absolute;opacity:0;width:1px;height:1px}
+.file{position:relative;display:grid;place-content:center}.file input{position:absolute;opacity:0;width:1px;height:1px}
 dialog{max-height:86vh;overflow:auto;padding:22px;background:var(--panel);color:var(--ink);border:0;border-radius:6px;max-width:min(92vw,560px)}dialog img{width:100%;display:block;margin-bottom:12px}dialog::backdrop{background:#000b}
 </style>
 <aside>
@@ -755,12 +755,12 @@ const BLIGHT={'Normal':[100,'#ffffff'],'Bright day':[130,'#fffaf0'],'Golden':[10
 const W_=(art,n,size,fall,col,op,fog,dark=1,x={})=>({art,n,size,fall,col,op,fog,dark,...x});
 const WEATHER={
  'None':null,
- 'Rain':W_('rain',2100,[.5,11],[.06,-1],['#eaf0ff'],.5,['#5f6d78',52,0.84],.8),
- 'Thunderstorm':W_('rain',3600,[.55,13],[.2,-1],['#e2eaff'],.55,['#363f48',40,0.96],.5,{bolt:2}),
- 'Downpour':W_('rain',6500,[.55,16],[.34,-1],['#dfe8ff'],.5,['#5a666f',26,0.95],.62),
+ 'Rain':W_('drop',4200,[.34,9],[.06,-1],['#8ea6dc','#a9bbe2'],.5,['#5f6d78',52,0.84],.8),
+ 'Thunderstorm':W_('drop',6500,[.36,11],[.2,-1],['#8a9fd0','#a7b8dc'],.52,['#363f48',40,0.96],.5,{bolt:2}),
+ 'Downpour':W_('drop',9500,[.38,14],[.34,-1],['#8a9fcc','#a9b9d8'],.48,['#5a666f',26,0.95],.62),
  'Snow':W_('snow',1300,[2.2,2.2],[.12,-.5],['#ffffff'],.95,['#c9d4de',56,0.7],.96),
  'Blizzard':W_('snow',4200,[2.3,2.3],[1.5,-.45],['#ffffff'],.9,['#dfe7ee',13,0.95],.92,{puff:['#eef3f7',46,.2]}),
- 'Hail':W_('ice',900,[2.1,2.1],[.16,-1],['#e8f4ff','#cfe4f7'],1,['#7c8a96',46,0.86],.74,{more:['rain',700,[.5,10],['#dbe6f2'],.4]}),
+ 'Hail':W_('ice',900,[2.1,2.1],[.16,-1],['#e8f4ff','#cfe4f7'],1,['#7c8a96',46,0.86],.74,{more:['drop',1200,[.34,9],['#a9bbe2'],.4]}),
  'Fog':W_('none',0,[1,1],[0,-1],['#fff'],0,['#aeb8bd',20,0.88],.9,{puff:['#c4ccd0',34,.12]}),
  'Thick fog':W_('none',0,[1,1],[0,-1],['#fff'],0,['#9aa3a7',8,0.97],.8,{puff:['#b3bbbf',60,.18]}),
  'Sandstorm':W_('dot',3600,[3.4,1],[1.9,-.12],['#e6c685','#cfa85f','#f0d9a4'],.75,['#c9a25c',12,0.93],.9,{puff:['#d8b26c',44,.24]}),
@@ -771,7 +771,7 @@ const WEATHER={
  'Acid rain':W_('drop',2800,[.6,11],[.12,-1],['#c8ff5a'],.8,['#5d7a2c',30,0.9],.72,{puff:['#8fb83f',20,.12]}),
  'Blood rain':W_('drop',2800,[.6,11],[.1,-1],['#ff2a2a'],.9,['#4d1414',30,0.92],.6),
  'Aurora':W_('dot',160,[.9,.9],[.02,-.1],['#d8fff0'],.7,null,.8,{aurora:1}),
- 'Rainbow':W_('rain',400,[.5,10],[.05,-1],['#ffffff'],.35,null,1,{rainbow:1}),
+ 'Rainbow':W_('drop',900,[.34,9],[.05,-1],['#a9bbe2'],.35,null,1,{rainbow:1}),
  'Cherry petals':W_('petal',900,[2.4,2.4],[.6,-.4],['#ffc4dc','#ff9fc6','#ffe3ee'],1,null,1),
  'Autumn leaves':W_('petal',650,[3,3],[.6,-.45],['#e0852c','#c4501c','#e8b03c','#9c3a18'],1,null,1),
  'Fireflies':W_('dot',170,[1.2,1.2],[.02,.05],['#e8ff7a','#c6ff4a'],1,null,.8,{glow:1}),
@@ -795,7 +795,7 @@ function drops(o,art,tint){ // one mesh of camera-facing quads. Falling ones lin
    void main(){vec3 p=mid+(position-.5)*box;vec3 e=cameraPosition-p;float d=length(e);vec2 s=size*big*info.y;vec3 r,w;
     if(streak>.5){w=normalize(wind);if(size.x>size.y){vec3 q=w;w=normalize(cross(e,q)+1e-4);r=q;}else r=normalize(cross(w,e)+1e-4);}
     else{float a=info.z*6.283;vec3 R=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]),V=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]);r=R*cos(a)+V*sin(a);w=V*cos(a)-R*sin(a);if(frames>1.5){r=R;w=V;}}
-    p+=r*corner.x*s.x+w*corner.y*s.y;vu=vec2((info.x+corner.x*.98+.5)/frames,corner.y*.98+.5);vc=color;va=smoothstep(14.,70.,d)*(.55+.45*info.z);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
+    p+=r*corner.x*s.x+w*corner.y*s.y;vu=vec2((info.x+corner.x*.98+.5)/frames,corner.y*.98+.5);vc=color;va=(streak>.5?smoothstep(40.,130.,d):smoothstep(14.,70.,d))*(.55+.45*info.z);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
   fragmentShader:'uniform sampler2D map;uniform float op,gain;uniform vec3 light;varying vec2 vu;varying vec3 vc;varying float va;void main(){vec4 t=texture2D(map,vu);float a=t.a*op*va;if(a<.01)discard;gl_FragColor=vec4(t.rgb*vc*gain*(gain>1.?vec3(1.):light),a);}'}));
  const q=new THREE.Mesh(g,m);q.frustumCulled=false;q.renderOrder=20;return q}
 function puffs([c,n,op]){const k=document.createElement('canvas');k.width=k.height=64;const x=k.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'#fff');g.addColorStop(.45,'#ffffff88');g.addColorStop(1,'#fff0');x.fillStyle=g;x.fillRect(0,0,64,64);const m=drops({art:'puff',n,size:[95,95],col:[c],op},k);m.material.uniforms.map.value.magFilter=THREE.LinearFilter;m.renderOrder=21;return m}
