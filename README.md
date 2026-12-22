@@ -1,28 +1,29 @@
-# Skin Poser
+# OpenedStudios
 
-Pose Minecraft skins and mobs in 3D and save the picture as a profile picture or thumbnail. Free, runs in your browser on computers, tablets and phones, nothing to install.
+Make Minecraft thumbnails and profile pictures in 3D. Pose skins and mobs, build scenes with real blocks, add text and effects, and save a picture or a short video. Free, runs in your browser on computers, tablets, phones and school laptops, nothing to install.
+
+Made by Opened: [youtube.com/@OpenedYT](https://www.youtube.com/@OpenedYT)
 
 **Open it:** https://openedyt.github.io/skin-poser/
 
 1. Add your skin file (the PNG you upload to the game).
-2. Drag the head, arms and legs, or pick a pose. There is a crouch box too.
-3. Pick a room or a world, then a weather type and how blurry it should be.
-4. Set the light and the camera.
-5. Press **Save picture**. The button beside it sets the size in pixels, the file type and the biggest file size you want.
+2. **Pose** it, or drag the head, arms and legs.
+3. Pick a place in **Scene**, or **Build** one.
+4. Add words, effects or a whole layout in **Extras**.
+5. **Export** it. **Learn** has lessons and a check for your thumbnail.
 
 ## What is in it
 
-- More players with their own skins, and 83 mobs and objects, plus blocks and items you can stand anywhere.
-- Items in either hand, held many ways, and every kind of armor.
-- 18 rooms and 31 worlds you can look around in, 26 kinds of weather, and light from the sun or moon.
-- Your own sky, hills, ground and trees, and looks from cartoon to realistic.
-- Floating and walking, with a map.
-- Texture packs and skin packs (.mcpack, .mcaddon or .zip). Minecraft's own textures fill in anything a pack leaves out.
-- Text, arrows, circles and outlines for thumbnails.
-- Projects that save themselves in your browser, with a backup file you can keep.
-- Keys you can change.
+- **Build:** more than 1,000 blocks, a hotbar, fill, erase and swap, signs you can write on, doors that open, and light from torches and lamps. Open builds from .mcstructure, .schem, .nbt and .litematic files.
+- **Pose:** more players, 86 mobs and objects, items held the way the game holds them, armor, capes, name tags, faces, riding, saved poses, and body parts you can pull off and resize.
+- **Scene:** 20 rooms, 32 worlds and 26 kinds of weather. Seven steps from normal Minecraft to ultra realistic, with real sky, 3D grass, flowers, trees and reflections.
+- **Extras:** ten thumbnail layouts, text with 18 styles, shapes, stickers, 17 particle effects, and a made-up game screen with hearts, chat, boss bars and more.
+- **Export:** pictures up to 8192 px with a file size limit, see-through backgrounds, and short videos.
+- **Learn:** ten hands-on lessons and a check that looks at your picture.
+- **Your own stuff:** load a whole addon (.mcaddon, .mcpack or .zip) and use its blocks, items, mobs, particles, skins and builds. Add single pictures, Blockbench models and fonts, or draw a block in the app. Texture packs work too.
+- App colors and backgrounds, keys you can change, and projects that save themselves.
 
-Your skins, packs, projects and pictures stay in your browser. They are not uploaded.
+Your skins, addons, projects and pictures stay in your browser. They are not uploaded.
 
 ## Not official
 
