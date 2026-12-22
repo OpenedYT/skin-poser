@@ -4,7 +4,7 @@
 
 ## Minecraft material
 
-Minecraft, its name, mobs, mob models, and its block, item, armor, mob, weather and sky textures belong to Mojang AB and Microsoft. No ownership of them is claimed here.
+Minecraft, its name, mobs, mob models, and its block, item, armor, mob, weather, sky, particle and game screen textures belong to Mojang AB and Microsoft. No ownership of them is claimed here.
 
 - The texture and model files are not stored in this repository. The page loads them from Mojang's own public repository, [Mojang/bedrock-samples](https://github.com/Mojang/bedrock-samples), when something needs them.
 - The small preview pictures on the scene, mob and block buttons are renders that show those textures and models.
