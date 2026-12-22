@@ -27,6 +27,14 @@ Made by Opened: [youtube.com/@OpenedYT](https://www.youtube.com/@OpenedYT)
 - **Back up everything:** one file with all your projects, your library, your texture packs and your settings. Open it in any browser to get it all back. Browsers can clear a site's data by themselves, and Safari does after 7 days without a visit, so save a backup now and then.
 - **Settings:** one window for every switch in the app, each with its own reset: animations, the dots on body parts, tips, sounds, the camera, speed or looks, app colors and keys.
 - **Camera:** drag to look around from where the camera is. Tap a player or mob to orbit them. The Look and Orbit button on the picture switches between the two.
+- **Camera panel:** save camera spots and jump back to them, set the lens, blur what is behind (or tap what should stay sharp), and show a rule of thirds grid that is never in the saved picture.
+- **Light painting:** tap the picture to drop colored lights into the scene.
+- **Copy and paste builds:** copy or cut an area, turn it, mirror it, paste it anywhere, and save it for any project.
+- **Cast list:** save your characters with all their outfits and add them to any scene with one tap.
+- **Brand kit:** your colors, font, logo and skin on a picture in one tap.
+- **Three versions and the YouTube preview:** make three thumbnails and titles for YouTube's Test and compare, and see them in a made-up feed on a computer, a phone or in the up next list, light or dark, two side by side.
+- **Share a scene:** save a scene as one file that a friend can open here.
+- **Works without internet** after your first visit. Places, blocks and mobs you never used before need internet once.
 - **Commands:** every button has a command behind it. In the browser console, `OpenedStudios.run('help')` lists them all.
 
 **On a phone:** drag the bar under the picture to make it bigger or smaller. For full screen on an iPhone, use Share, then Add to Home Screen.
