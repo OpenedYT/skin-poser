@@ -1,13 +1,13 @@
 # OpenedStudios
 
-Make Minecraft thumbnails and profile pictures in 3D. Pose skins and mobs, build scenes with real blocks, add text and effects, and save a picture or a short video. Free, runs in your browser on computers, tablets, phones and school laptops, nothing to install.
+A toolkit for Minecraft creators. It opens on a start screen where you pick what you are here to make. The first tool is the thumbnail maker: make Minecraft thumbnails and profile pictures in 3D. Pose skins and mobs, build scenes with real blocks, add text and effects, and save a picture or a short video. Free, runs in your browser on computers, tablets, phones and school laptops, nothing to install.
 
 Made by Opened: [youtube.com/@OpenedYT](https://www.youtube.com/@OpenedYT)
 
 **Open it:** https://openedyt.github.io/skin-poser/
 
-1. Add your skin file (the PNG you upload to the game).
-2. **Pose** it. Drag the dots on the picture, or pick a ready-made pose.
+1. Pick **Thumbnails**, then **Thumbnail maker**, and add your skin file (the PNG you upload to the game).
+2. **Pose** it. Grab any body part on the picture and drag it, or pick a ready-made pose.
 3. Pick a place in **Scene**, or **Build** one.
 4. Add words, effects or a whole layout in **Extras**.
 5. **Export** it. **Learn** has lessons and a check for your thumbnail.
@@ -21,7 +21,13 @@ Made by Opened: [youtube.com/@OpenedYT](https://www.youtube.com/@OpenedYT)
 - **Export:** pictures up to 8192 px with a file size limit, see-through backgrounds, and short videos.
 - **Learn:** ten hands-on lessons and a check that looks at your picture.
 - **Your own stuff:** load a whole addon (.mcaddon, .mcpack or .zip) and use its blocks, items, mobs, particles, skins and builds. Add single pictures, Blockbench models and fonts, or draw a block in the app. Texture packs work too.
-- Reset one number, one section, one tab or everything. App colors and backgrounds, keys you can change, and projects that save themselves.
+- Reset one number, one section, one tab or everything. Projects save themselves.
+- **Start screen:** a moving Minecraft world behind one panel for each set of tools. Tools that are not built yet are marked as coming later. The house button in the top left brings it back.
+- **Library:** everything you made or added, in one place for every tool. One button packs it into one Bedrock addon file.
+- **Back up everything:** one file with all your projects, your library, your texture packs and your settings. Open it in any browser to get it all back. Browsers can clear a site's data by themselves, and Safari does after 7 days without a visit, so save a backup now and then.
+- **Settings:** one window for every switch in the app, each with its own reset: animations, the dots on body parts, tips, sounds, the camera, speed or looks, app colors and keys.
+- **Camera:** drag to look around from where the camera is. Tap a player or mob to orbit them. The Look and Orbit button on the picture switches between the two.
+- **Commands:** every button has a command behind it. In the browser console, `OpenedStudios.run('help')` lists them all.
 
 **On a phone:** drag the bar under the picture to make it bigger or smaller. For full screen on an iPhone, use Share, then Add to Home Screen.
 
