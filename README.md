@@ -7,21 +7,23 @@ Made by Opened: [youtube.com/@OpenedYT](https://www.youtube.com/@OpenedYT)
 **Open it:** https://openedyt.github.io/skin-poser/
 
 1. Add your skin file (the PNG you upload to the game).
-2. **Pose** it, or drag the head, arms and legs.
+2. **Pose** it. Drag the dots on the picture, or pick a ready-made pose.
 3. Pick a place in **Scene**, or **Build** one.
 4. Add words, effects or a whole layout in **Extras**.
 5. **Export** it. **Learn** has lessons and a check for your thumbnail.
 
 ## What is in it
 
-- **Build:** more than 1,000 blocks, a hotbar, fill, erase and swap, signs you can write on, doors that open, and light from torches and lamps. Open builds from .mcstructure, .schem, .nbt and .litematic files.
-- **Pose:** more players, 86 mobs and objects, items held the way the game holds them, armor, capes, name tags, faces, riding, saved poses, and body parts you can pull off and resize.
+- **Build:** three ways to build. Creative mode is like playing Minecraft: walk, run, jump, fly and open your inventory. Free fly goes anywhere, through walls too. Or place blocks with your pointer. More than 1,000 blocks, fill, erase and swap, signs you can write on, doors that open, and light from torches and lamps. Open builds from .mcstructure, .schem, .nbt and .litematic files.
+- **Pose:** more players, 86 mobs and objects, items held the way the game holds them, armor, capes, name tags, faces, riding, saved poses, and body parts you can pull off and resize. Every mob has its own parts and its own poses, so a spider has eight legs to move and a dragon has wings and a tail.
 - **Scene:** 20 rooms, 32 worlds and 26 kinds of weather. Seven steps from normal Minecraft to ultra realistic, with real sky, 3D grass, flowers, trees and reflections.
-- **Extras:** ten thumbnail layouts, text with 18 styles, shapes, stickers, 17 particle effects, and a made-up game screen with hearts, chat, boss bars and more.
+- **Extras:** ten thumbnail layouts, text with 38 styles and 68 fonts (the normal Minecraft one too), words that stand in the world in 3D or always face you, shapes, stickers, 17 particle effects, and a made-up game screen with hearts, chat, boss bars and more.
 - **Export:** pictures up to 8192 px with a file size limit, see-through backgrounds, and short videos.
 - **Learn:** ten hands-on lessons and a check that looks at your picture.
 - **Your own stuff:** load a whole addon (.mcaddon, .mcpack or .zip) and use its blocks, items, mobs, particles, skins and builds. Add single pictures, Blockbench models and fonts, or draw a block in the app. Texture packs work too.
-- App colors and backgrounds, keys you can change, and projects that save themselves.
+- Reset one number, one section, one tab or everything. App colors and backgrounds, keys you can change, and projects that save themselves.
+
+**On a phone:** drag the bar under the picture to make it bigger or smaller. For full screen on an iPhone, use Share, then Add to Home Screen.
 
 Your skins, addons, projects and pictures stay in your browser. They are not uploaded.
 

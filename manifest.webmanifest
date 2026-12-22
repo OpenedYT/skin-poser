@@ -1,0 +1,21 @@
+{
+ "name": "OpenedStudios",
+ "short_name": "OpenedStudios",
+ "start_url": "./",
+ "scope": "./",
+ "display": "fullscreen",
+ "display_override": [
+  "fullscreen",
+  "standalone"
+ ],
+ "background_color": "#081211",
+ "theme_color": "#081211",
+ "icons": [
+  {
+   "src": "icon.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}
