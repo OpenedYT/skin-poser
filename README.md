@@ -27,7 +27,7 @@ Made by Opened: [youtube.com/@OpenedYT](https://www.youtube.com/@OpenedYT)
 - **Back up everything:** one file with all your projects, your library, your texture packs and your settings. Open it in any browser to get it all back. Browsers can clear a site's data by themselves, and Safari does after 7 days without a visit, so save a backup now and then.
 - **Settings:** one window for every switch in the app, each with its own reset: animations, the dots on body parts, tips, sounds, the camera, speed or looks, app colors and keys.
 - **Camera:** drag to look around from where the camera is. Tap a player or mob to orbit them. The Look and Orbit button on the picture switches between the two.
-- **Camera panel:** save camera spots and jump back to them, set the lens, blur what is behind (or tap what should stay sharp), and show a rule of thirds grid that is never in the saved picture.
+- **Camera section:** 31 one-tap camera modes, each with a small picture of your own scene (spin blur, zoom punch, speed trail, fisheye, lens flare, only me in color, night vision, old tape, cracked lens and more). Blur has its own tab: blur what is behind, or tap what should stay sharp. Lens has the field of view and every effect with its own slider. Shots has ready-made camera angles, saved spots and a rule of thirds grid that is never in the saved picture.
 - **Light painting:** tap the picture to drop colored lights into the scene.
 - **Copy and paste builds:** copy or cut an area, turn it, mirror it, paste it anywhere, and save it for any project.
 - **Cast list:** save your characters with all their outfits and add them to any scene with one tap.
