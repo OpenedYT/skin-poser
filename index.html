@@ -684,11 +684,11 @@ SAFE.begin();
 let REALMAX=5;const limAuto=()=>phone?1:tablet?qNow==='low'?1:3:5,limPick=()=>{const v=+SAFE.get('limit',0);return v>=1&&v<=5?Math.round(v):0},limNow=()=>REALMAX=SAFE.lvl?1:limPick()||limAuto();
 addEventListener('pagehide',()=>SAFE.clear());document.addEventListener('visibilitychange',()=>{if(document.hidden)SAFE.clear()});
 
-const QUAL={low:{tile:16,lamps:2,sun:1024,shadow:1024,dpr:1,msaa:0,wx:.4},medium:{tile:32,lamps:4,sun:1024,shadow:1024,dpr:1.5,msaa:4,wx:.7},high:{tile:64,lamps:8,sun:2048,shadow:2048,dpr:2,msaa:4,wx:1}};
+const QUAL={low:{tile:16,lamps:2,sun:1024,shadow:1024,dpr:1,msaa:2,wx:.4},medium:{tile:32,lamps:4,sun:1024,shadow:1024,dpr:1.5,msaa:4,wx:.7},high:{tile:64,lamps:8,sun:2048,shadow:2048,dpr:2,msaa:4,wx:1}};
 let qual='auto';try{qual=localStorage.getItem(KEY+'-quality')||'auto'}catch{}
 const guess=()=>{let g='';try{const c=document.createElement('canvas').getContext('webgl'),e=c.getExtension('WEBGL_debug_renderer_info');g=e?c.getParameter(e.UNMASKED_RENDERER_WEBGL):'';c.getExtension('WEBGL_lose_context')?.loseContext()}catch{}const mem=navigator.deviceMemory||8,cpu=navigator.hardwareConcurrency||8;if(/llvmpipe|Basic Render|Mali-(4|T)|Adreno \(TM\) [2-5]\d\d|PowerVR|HD Graphics( [2-5]\d\d\d?)?\b/i.test(g)||mem<=3||cpu<=2)return'low';return touch||mem<=4||cpu<=4||/Intel|UHD|Iris/i.test(g)?'medium':'high'};
 /* A phone starts on Fast, but keeps the sharpness and the lamps it had. After a crash everything starts on Fast */
-const qPick=qual!=='auto'&&QUAL[qual],qNow=SAFE.soft||phone&&!qPick?'low':qPick?qual:guess(),Q_=phone&&!qPick&&!SAFE.soft?{...QUAL.low,tile:32,lamps:4,dpr:1.5,wx:.5}:QUAL[qNow];limNow();
+const qPick=qual!=='auto'&&QUAL[qual],qNow=SAFE.soft||phone&&!qPick?'low':qPick?qual:guess(),Q_=phone&&!qPick&&!SAFE.soft?{...QUAL.low,tile:32,lamps:4,dpr:1.5,wx:.5,msaa:4}:QUAL[qNow];limNow();
 let ren,scene,cam,rig={pick:[]},world={},lights={},floor,dust,T;
 const litM=()=>new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:0,fog:false,side:THREE.DoubleSide,shadowSide:THREE.DoubleSide});
 function setup(){
@@ -1888,7 +1888,8 @@ function vox(R0){
  const nbOf=(x,y,z,r)=>(a,b,c)=>{for(let i=0;i<r;i++)[a,c]=[-c,a];const v=M.get(kOf(x+a,y+b,z+c));if(!v)return null;const q=recOf(v);return{o:info(q.n),r:q}};
  const pieces=(x,y,z,r,o)=>{const turned=/^(chain|fence|wall|pane|chorus)$/.test(o.shape)?0:r.r;return[SHAPE[o.shape](o,r,nbOf(x,y,z,turned)),turned]};
  function mesh(c){for(const m of c.mesh){group.remove(m);m.geometry.dispose();if(m.userData.text){m.material.map.dispose();m.material.dispose()}}c.mesh=[];const out={lit:[[],[],[]],glow:[[],[],[]],soft:[[],[],[]],shiny:[[],[],[]],water:[[],[],[]],lava:[[],[],[]],flame:[[],[],[]],fine:[[],[],[]],lqw:[[],[],[]],lql:[[],[],[]]},signs=[];let fine=false;
-  const w=1/COLS_,push=(o,p,uv,tex,sh,flip)=>{const i=slot(tex),a=i%COLS_,b=i/COLS_|0;for(const n of flip?[1,2,3,1,3,0]:[0,1,2,0,2,3]){o[0].push(p[n][0],p[n][1],p[n][2]);o[1].push((a+uv[n][0]/16)*w,1-(b+uv[n][1]/16)/ROWS_);const s=typeof sh==='number'?sh:sh[n];if(s.length)o[2].push(s[0],s[1],s[2]);else o[2].push(s,s,s)}},e=.04,
+  const w=1/COLS_,IN=.004,push=(o,p,uv,tex,sh,flip)=>{const i=slot(tex),a=i%COLS_,b=i/COLS_|0,cu=(uv[0][0]+uv[1][0]+uv[2][0]+uv[3][0])/4,cv=(uv[0][1]+uv[1][1]+uv[2][1]+uv[3][1])/4;for(const n of flip?[1,2,3,1,3,0]:[0,1,2,0,2,3]){o[0].push(p[n][0],p[n][1],p[n][2]);const u=uv[n][0],v=uv[n][1];o[1].push((a+(u+(cu>u?IN:cu<u?-IN:0))/16)*w,1-(b+(v+(cv>v?IN:cv<v?-IN:0))/16)/ROWS_);   // pulled in by a hair, so a pixel on the very edge of a face never reads the next picture on the sheet
+   const s=typeof sh==='number'?sh:sh[n];if(s.length)o[2].push(s[0],s[1],s[2]);else o[2].push(s,s,s)}},e=.04,
    corners=([a,b,c,d],rot)=>{const f=a<c?e:-e,g=b<d?e:-e,q=[[a+f,d-g],[c-f,d-g],[c-f,b+g],[a+f,b+g]];return rot?[q[3],q[0],q[1],q[2]]:q};
   const el=(E,x,y,z,r,o,skip)=>{const T_=o.soft?out.soft:E.glow?out.glow:fine?out.fine:out.lit,sh=E.glow?E.glow*1.5:1;if(E.q){const p=E.q.map(v=>{const q=turnP(v,r);return[x-.5+q[0]/16,y+q[1]/16,z-.5+q[2]/16]}),uv=E.uvs||corners(E.uv),s=E.glow?sh:E.sh??.88;if(E.fl&&nat.flame){if(E.sd)return;const k=E.fl+hash(x,y,z)*.9;push(out.flame,p,uv,E.t,[[0,0,k],[1,0,k],[1,1,k],[0,1,k]]);return}push(T_,p,uv,E.t,s);if(!E.one)push(T_,[p[1],p[0],p[3],p[2]],[uv[1],uv[0],uv[3],uv[2]],E.t,s);return}
    const a=E.a;for(let f=0;f<6;f++){if(E.only&&!E.only.includes(f))continue;const wf=faceTurn(f,r),d=DIRS[wf];if(!E.rot&&!E.nc){const ax=f>>1,edge=f%2?a[ax]<=0:a[ax+3]>=16;if(edge&&skip&&(solid(x+d[0],y+d[1],z+d[2])||E.same&&at(x+d[0],y+d[1],z+d[2])===skip))continue}
@@ -2021,13 +2022,44 @@ function pickLamps(){ // the few real lights go to the painted lights first, the
  const near=l=>l[4]/(1+((l[0]-s.px)**2+(l[2]-s.pz)**2)/70);L_.sort((a,b)=>near(b)-near(a));lights.lamps.forEach((p,i)=>{if(i<nb.length){p.userData={p:0,b:nb[i]};return}const l=L_[i-nb.length];p.distance=0;p.userData={p:0};if(l){p.color.set(l[3]);p.userData={p:l[4],c:l[3],at:new THREE.Vector3(l[0],l[1],l[2])}}})}
 /* Scenery writes no coverage (alpha 0) and characters do, so outlines, blur and text behind them know who is who */
 const cover=(m,add)=>{Object.assign(m,{transparent:true,blending:THREE.CustomBlending,blendEquation:THREE.AddEquation,blendSrc:THREE.SrcAlphaFactor,blendDst:add?THREE.OneFactor:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor});return m};
+/* Smooth pixel edges. A block picture drawn big has hard steps between its pixels, and those steps jump from one screen pixel to the next
+   when the camera moves, which makes the whole picture flicker. pxTex blends two texture pixels only where a screen pixel lies across their
+   border, so the pixels stay sharp squares but move smoothly. It never reads outside the picture's own cell of the texture sheet, and far away
+   it uses the smaller copies of the sheet down to one color for each picture. uPx: pictures across and down the sheet, then 1 with smaller
+   copies, 0 without, -1 for a texture that is not pixel art (left as it was). */
+const PXGL=`uniform vec3 uPx;
+#ifdef USE_MAP
+varying vec2 vPxUv;
+#endif
+vec4 pxL(sampler2D m,vec2 uv,vec2 fw,int l){vec2 z=vec2(textureSize(m,l)),n=z/uPx.xy,cell=clamp(floor(uv*uPx.xy),vec2(0.),uPx.xy-1.),b=uv*z-.5,i=floor(b),f=b-i,w=clamp((f-.5)/max(fw*z,vec2(1e-5))+.5,0.,1.);
+ ivec2 lo=ivec2(cell*n+.5),hi=ivec2((cell+1.)*n+.5)-1,a=clamp(ivec2(i),lo,hi),c=clamp(ivec2(i)+1,lo,hi);vec4 p=texelFetch(m,a,l),q=texelFetch(m,ivec2(c.x,a.y),l),r=texelFetch(m,ivec2(a.x,c.y),l),s=texelFetch(m,c,l);
+ vec4 k=vec4((1.-w.x)*(1.-w.y),w.x*(1.-w.y),(1.-w.x)*w.y,w.x*w.y),al=vec4(p.a,q.a,r.a,s.a),ka=k*step(.004,al);float t=ka.x+ka.y+ka.z+ka.w;return vec4(t>0.?(p.rgb*ka.x+q.rgb*ka.y+r.rgb*ka.z+s.rgb*ka.w)/t:p.rgb,dot(k,al));}
+float pxFar=0.; /* far away, a picture that is mostly filled (leaves) counts as solid, because its holes are smaller than a screen pixel and would only sparkle */
+vec4 pxTex(sampler2D m,vec2 uv,vec2 dx,vec2 dy){if(uPx.z<0.)return textureGrad(m,uv,dx,dy);vec2 z=vec2(textureSize(m,0)),fw=abs(dx)+abs(dy),ex=dx*z,ey=dy*z;
+ float top=uPx.z>.5?floor(log2(z.x/uPx.x)+.5):0.,raw=.5*log2(max(dot(ex,ex),dot(ey,ey))+1e-12),lod=clamp(raw,0.,top);int l=int(lod);float fr=lod-float(l);vec4 c=pxL(m,uv,fw,l);if(fr>.01)c=mix(c,pxL(m,uv,fw,l+1),fr);
+ if(top>.5&&raw>1.){ivec2 q=ivec2(clamp(floor(uv*uPx.xy),vec2(0.),uPx.xy-1.));pxFar=smoothstep(1.,2.5,raw)*step(.55,texelFetch(m,q,int(top)).a);}return c;}
+`,PXMAP=`#ifdef USE_MAP
+{vec4 sampledDiffuseColor=pxTex(map,vMapUv,dFdx(vPxUv),dFdy(vPxUv));diffuseColor*=sampledDiffuseColor;}
+#endif
+`;
+const pxU=m=>{const u=m.userData.px||={value:new THREE.Vector3(1,1,-1)};m.onBeforeRender=()=>{const t=m.map,v=u.value;if(!t||t.magFilter!==THREE.NearestFilter||t.wrapS!==THREE.ClampToEdgeWrapping||!t.image)v.z=-1;else if(tiles&&t===tiles.map)v.set(COLS_,ROWS_,1);else v.set(1,1,t.generateMipmaps&&!t.mipmaps?.length&&t.minFilter!==THREE.NearestFilter&&t.minFilter!==THREE.LinearFilter?1:0) /* smaller copies exist only when the picture asks for them; mob and item pictures do not */};return u};
+/* pxV goes first in onBeforeCompile and pxF last. On an old browser without WebGL 2 both leave the shader alone */
+const pxOn=()=>ren.capabilities.isWebGL2,pxV=(m,s)=>{if(!pxOn())return;s.uniforms.uPx=pxU(m);s.vertexShader=s.vertexShader.replace('#include <uv_pars_vertex>','#include <uv_pars_vertex>\n#ifdef USE_MAP\nvarying vec2 vPxUv;\n#endif').replace('#include <uv_vertex>','#include <uv_vertex>\n#ifdef USE_MAP\nvPxUv=vMapUv;\n#endif')},
+ pxF=s=>{if(!pxOn())return;s.fragmentShader=PXGL+s.fragmentShader.replace('#include <map_fragment>',PXMAP).replace('rCol=textureGrad(map,vMapUv,g0,g1)','rCol=pxTex(map,vMapUv,g0,g1)').replace('vec4 k=textureGrad(map,','vec4 k=pxTex(map,')},pxMapOf=()=>pxOn()?PXMAP:'#include <map_fragment>';
+/* For a plain material that shows a block picture and takes no part in the place's light */
+const pxMat=m=>{m.onBeforeCompile=s=>{pxV(m,s);pxF(s)};m.customProgramCacheKey=()=>'px';return m};
 const centroid=s=>{for(const[k,c]of[['vertexShader','uv_pars_vertex'],['fragmentShader','uv_pars_fragment']])s[k]=s[k].replace(`#include <${c}>`,THREE.ShaderChunk[c].replace('varying vec2 vMapUv;','centroid varying vec2 vMapUv;'))}; // keeps block edges from picking up the next texture
-const asEnv=(m,solid=true)=>{m.onBeforeCompile=s=>{centroid(s);Object.assign(s.uniforms,{uDir:env.dir,uHemi:env.hemi,uUp:env.up,uLow:env.low,uTint:env.tint,uFlat:env.flat,uLvl:env.lvl,uWorn:env.worn,uWet:env.wet,uWetC:env.wetC,uSnow:env.snow,uFogR:env.fogR,uFogY:env.fogY,uFogSun:env.fogSun,uFogSunC:env.fogSunC},RELU);s.fragmentShader='uniform vec3 uDir,uUp,uLow,uTint;uniform float uHemi,uFlat,uLvl;\n'+(REALGL+RELGL)+lit(s.fragmentShader,'uDir','uHemi','uUp','uLow',RELSUN).replace('#include <map_fragment>',RELMAP).replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+REALSURF).replace('#include <opaque_fragment>',REALWET+'#include <opaque_fragment>').replace('#include <fog_fragment>',REALFOG).replace('#include <dithering_fragment>','gl_FragColor.rgb*=uTint;'+(solid?'gl_FragColor.a=0.;':''))};return m};
-const asChar=(m,skin)=>{m.onBeforeCompile=s=>{centroid(s);Object.assign(s.uniforms,{uDir:env.cdir,uAmb:env.chemi,uUp:env.up,uLow:env.low,uFlat:env.flat,uLvl:env.lvl,uWho:EDGE.who,uEdge:{value:1}});s.fragmentShader='uniform vec3 uDir,uUp,uLow;uniform float uAmb,uFlat,uLvl,uWho,uEdge;\n'+lit(s.fragmentShader,'uDir','1.','(uUp*uAmb)','(uLow*uAmb)').replace('#include <alphatest_fragment>','#include <alphatest_fragment>'+EDGEWHO);if(skin)realSkin(s)};m.edgeOk=true;return m};
+const asEnv=(m,solid=true)=>{m.onBeforeCompile=s=>{pxV(m,s);centroid(s);Object.assign(s.uniforms,{uDir:env.dir,uHemi:env.hemi,uUp:env.up,uLow:env.low,uTint:env.tint,uFlat:env.flat,uLvl:env.lvl,uWorn:env.worn,uWet:env.wet,uWetC:env.wetC,uSnow:env.snow,uFogR:env.fogR,uFogY:env.fogY,uFogSun:env.fogSun,uFogSunC:env.fogSunC},RELU);s.fragmentShader='uniform vec3 uDir,uUp,uLow,uTint;uniform float uHemi,uFlat,uLvl;\n'+(REALGL+RELGL)+lit(s.fragmentShader,'uDir','uHemi','uUp','uLow',RELSUN).replace('#include <map_fragment>',RELMAP).replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+REALSURF).replace('#include <opaque_fragment>',REALWET+'#include <opaque_fragment>').replace('#include <fog_fragment>',REALFOG).replace('#include <dithering_fragment>','gl_FragColor.rgb*=uTint;'+(solid&&!m.userData.a2c?'gl_FragColor.a=0.;':''));if(m.userData.a2c){s.uniforms.uCut=CUT;s.fragmentShader='uniform float uCut;\n'+s.fragmentShader.replace('#include <alphatest_fragment>','/*CUT*/'+(pxOn()?'diffuseColor.a=mix(diffuseColor.a,1.,pxFar);':'')+'if(diffuseColor.a<(uCut>.5?.03:.5))discard;')}pxF(s)};return m};
+/* Smooth edges for cut-out block pictures (leaves, grass, flowers, bars). The edge of the cut-out is handed to the graphics chip as "how much
+   of this pixel is covered", which only works where edges are smoothed at all (see edges()). Scenery must still leave 0 in the picture's
+   see-through part, so that is done by the blend, not by the shader. */
+const CUT={value:0},VIEWH={value:1}; // 1 only while the main picture is drawn with smoothed edges: every other pass cuts at half, as before
+const softCut=m=>{m.userData.a2c=1;Object.assign(m,{alphaToCoverage:true,blending:THREE.CustomBlending,blendEquation:THREE.AddEquation,blendSrc:THREE.OneFactor,blendDst:THREE.ZeroFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.ZeroFactor});m.customProgramCacheKey=()=>'softcut';return m};
+const asChar=(m,skin)=>{m.onBeforeCompile=s=>{pxV(m,s);centroid(s);Object.assign(s.uniforms,{uDir:env.cdir,uAmb:env.chemi,uUp:env.up,uLow:env.low,uFlat:env.flat,uLvl:env.lvl,uWho:EDGE.who,uEdge:{value:1}});s.fragmentShader='uniform vec3 uDir,uUp,uLow;uniform float uAmb,uFlat,uLvl,uWho,uEdge;\n'+lit(s.fragmentShader,'uDir','1.','(uUp*uAmb)','(uLow*uAmb)').replace('#include <alphatest_fragment>','#include <alphatest_fragment>'+EDGEWHO);if(skin)realSkin(s);pxF(s)};m.edgeOk=true;return m};
 const PLAIN='if(uFlat>.5){vec3 N=inverseTransformDirection(normal,viewMatrix),A=N*N;float q=A.x*.6+A.z*.8+A.y*(N.y>0.?1.:.5);gl_FragColor.rgb=diffuseColor.rgb*pow(q,2.2)*uLvl;}\n';
 function lit(f,dir,hemi,up,low,more=''){f=f.includes('RE_Direct')||f.includes('lights_fragment_begin')?f.replace('#include <opaque_fragment>','#include <opaque_fragment>\n'+PLAIN):f;const a='getDirectionalLightInfo( directionalLight, directLight );',b='irradiance += getHemisphereLightIrradiance( hemisphereLights[ i ], geometryNormal );';let c=THREE.ShaderChunk.lights_fragment_begin;return f.replace('#include <lights_fragment_begin>',c.replace(a,a+`directLight.color*=${dir}[ i ];`+more).replace(b,b.replace('+= ','+= '+hemi+'*')+`{float y=dot(geometryNormal,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz))*.5+.5;irradiance+=mix(${low},${up},y);}`))}
 function setupRooms(){
- const o={vertexColors:true,alphaTest:.5};roomMat={lit:asEnv(new THREE.MeshStandardMaterial({...o,roughness:1})),shiny:asEnv(new THREE.MeshStandardMaterial({...o,roughness:.17,metalness:.42})),glow:asEnv(new THREE.MeshBasicMaterial(o)),soft:cover(asEnv(new THREE.MeshStandardMaterial({vertexColors:true,alphaTest:.02,roughness:1,depthWrite:false}),false)),blk:asChar(new THREE.MeshStandardMaterial({vertexColors:true,alphaTest:.5,roughness:1,fog:false})),blkG:new THREE.MeshBasicMaterial({vertexColors:true,alphaTest:.5,fog:false})};
+ const o={vertexColors:true,alphaTest:.5};roomMat={lit:softCut(asEnv(new THREE.MeshStandardMaterial({...o,roughness:1}))),shiny:softCut(asEnv(new THREE.MeshStandardMaterial({...o,roughness:.17,metalness:.42}))),glow:softCut(asEnv(new THREE.MeshBasicMaterial(o))),soft:cover(asEnv(new THREE.MeshStandardMaterial({vertexColors:true,alphaTest:.02,roughness:1,depthWrite:false}),false)),blk:asChar(new THREE.MeshStandardMaterial({vertexColors:true,alphaTest:.5,roughness:1,fog:false})),blkG:pxMat(new THREE.MeshBasicMaterial({vertexColors:true,alphaTest:.5,fog:false}))};
  scene.fog=new THREE.Fog('#000',50,200);
  lights.sun=new THREE.DirectionalLight('#fff',0);{const l=lights.sun,n=Q_.sun;l.castShadow=true;l.shadow.mapSize.set(n,n);Object.assign(l.shadow.camera,{left:-760,right:760,top:760,bottom:-760,near:10,far:3200});l.shadow.bias=-.0006;l.shadow.normalBias=1.1;scene.add(l,l.target)}
  lights.lamps=Array.from({length:Q_.lamps},()=>{const p=new THREE.PointLight('#fff',0,0,1.5);scene.add(p);return p});
@@ -2834,10 +2866,12 @@ function post(){
  T.scene=new THREE.Scene;T.q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),T.bright);T.q.frustumCulled=false;T.scene.add(T.q);T.cam=new THREE.Camera}
 function pass(m,to){T.q.material=m;ren.setRenderTarget(to);ren.render(T.scene,T.cam)}
 /* Smooth edges for a saved picture. A phone gets half on big pictures, because all of it takes more memory than some phones have */
-const edges=(w,h,ui)=>SAFE.lvl?0:phone&&!ui?w*h>5e6?0:w*h>1.5e6?2:4:Q_.msaa;
+/* How many samples this graphics chip can really give the kind of picture we draw into. Asked once */
+let msMax=-1;const msCap=n=>{if(msMax<0){msMax=0;try{const g=ren.getContext();if(ren.capabilities.isWebGL2&&g.getExtension('EXT_color_buffer_float')){const a=g.getInternalformatParameter(g.RENDERBUFFER,g.RGBA16F,g.SAMPLES);msMax=a&&a.length?Math.max(...a):0}}catch{}}return Math.min(n,msMax)};
+const edges=(w,h,ui)=>msCap(SAFE.lvl?0:phone&&!ui?w*h>5e6?0:w*h>1.5e6?2:4:Q_.msaa);
 function draw(w,h,ui){farLook(!!ui);{const n=edges(w,h,ui);if(T.main.samples!==n){T.main.samples=n;T.main.dispose()}}if(world.ghost&&!ui)world.ghost.visible=false;world.mark.visible=!!ui&&!!rm&&!fp.on&&tab==='Move'&&!D.scene.clear;
  ren.setPixelRatio(1);ren.setSize(w,h,false);T.main.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();mirrorPass(w,h);
- T.bright.uniforms.lo.value=D.light.glow>0?.6:1.12;ren.setClearColor(0,0);ren.setRenderTarget(T.main);ren.clear();ren.render(scene,cam);
+ T.bright.uniforms.lo.value=D.light.glow>0?.6:1.12;ren.setClearColor(0,0);ren.setRenderTarget(T.main);ren.clear();CUT.value=T.main.samples>0?1:0;VIEWH.value=h;ren.render(scene,cam);CUT.value=0;
  const lit=!D.scene.fx?0:Math.max(D.light.glow/100*.7,rm&&rm.visible?(room.world?.22:.4):0);let src=T.main;if(lit)T.b.forEach(([a,b],i)=>{if(!i){T.bright.uniforms.t.value=src.texture;pass(T.bright,b);src=b}
   const u=T.blur.uniforms;u.t.value=src.texture;u.d.value.set(1.4/a.width*h/w,0);pass(T.blur,a);u.t.value=a.texture;u.d.value.set(0,1.4/a.width);
   if(src===b){const x=T.b[1][1];x.setSize(a.width,a.height);pass(T.blur,x);u.t.value=x.texture;u.d.value.set(0,0);pass(T.blur,b);x.setSize(256,256)}else pass(T.blur,b);src=b});
@@ -2853,9 +2887,12 @@ function draw(w,h,ui){farLook(!!ui);{const n=edges(w,h,ui);if(T.main.samples!==n
  {const k=D.look,need=k.line>0||D.layers.some(q=>q.behind);u.hasM.value=need?1:0;u.line.value=fp.on?0:k.line/1000;filmPut(u,k);const c=parseInt(k.lineC.slice(1),16);u.lineC.value.set((c>>16)/255,(c>>8&255)/255,(c&255)/255);
   overlay(w,h);u.hasA.value=over.a&&!fp.on?1:0;u.hasB.value=over.b&&!fp.on?1:0;u.la.value=over.a;u.lb.value=over.b}
  const on=T.shots||!fp.on&&!SAFE.lvl&&lensOn(D.lens);u.lens.value=on?1:0;if(!on)return pass(T.mix,null);T.out.setSize(w,h);pass(T.mix,T.out);if(!T.shots)lensPass(w,h,D.lens)}
+/* A strong computer with a normal screen draws the picture one and a half times bigger than it shows it, so thin things like grass blades
+   and far edges get more than one look for each screen pixel. Never more than about 4 million pixels, and it still drops while moving if frames get slow */
+const overDraw=(d,b)=>qNow==='high'&&!touch&&!SAFE.lvl&&d<1.5?Math.max(d,Math.min(1.5,Math.sqrt(4.2e6/Math.max(1,b.width*b.height)))):d;
 let look=false,last=0,slow=0,slowK=1,sharp=false,quick=0,quickMin=80,upAt=0;
 function tick(t=0){liqTick(t);const dt=Math.min(.05,(t-last)/1000||0);last=t;if(cur&&!document.hidden){if(fp.on)fpTick(dt);else{camTick(dt);walkTick(dt)}let sh=dirty||!!swing;if(moving){touched=false;const co=camOnly&&!swing&&!fp.on&&Math.abs(D.cam.dist-S.cam.dist)<.01;if(co){if(calm){D.cam=structuredClone(S.cam);moving=false}else moving=easeCam(D.cam,S.cam);applyCam(D,true)}else{if(calm){D=structuredClone(S);moving=false;touched=true}else moving=ease(D,S,1-Math.exp(-dt*15));if(swing)moving=true;sh=sh||touched;apply();if(fp.on)fpCam();drawMap();if(tab==='Light')drawPad()}}
- if(dirty||look){dirty=look=false;if(sh)ren.shadowMap.needsUpdate=D.scene.fx;const b=$('stage').getBoundingClientRect(),d=Math.min(devicePixelRatio||1,SAFE.lvl?1:touch?Math.min(1.75,Q_.dpr):Q_.dpr)*(moving||grab||fp.on?slowK:1);if(moving||grab||fp.on){if(dt>.034&&dt<.05||dt>=.05)slow=Math.min(40,slow+1);else slow=Math.max(0,slow-.5);if(slow>14&&slowK>.5){slowK=Math.max(.5,slowK-.15);slow=quick=0;if(t-upAt<4000)quickMin=Math.min(2400,quickMin*2)}else if(slowK<1){quick=dt<.022?quick+1:Math.max(0,quick-2);if(quick>quickMin){slowK=Math.min(1,slowK+.1);quick=0;upAt=t}}}else if(slowK<1)sharp=true;if(b.width>1&&!CLIP.busy)draw(Math.round(b.width*d),Math.round(b.height*d),true)}}if(sharp&&!moving&&!grab&&!fp.on){sharp=false}if(farOn&&!moving&&!grab&&!fp.on)dirty=true;requestAnimationFrame(tick)}
+ if(dirty||look){dirty=look=false;if(sh)ren.shadowMap.needsUpdate=D.scene.fx;const b=$('stage').getBoundingClientRect(),d=overDraw(Math.min(devicePixelRatio||1,SAFE.lvl?1:touch?Math.min(1.75,Q_.dpr):Q_.dpr),b)*(moving||grab||fp.on?slowK:1);if(moving||grab||fp.on){if(dt>.034&&dt<.05||dt>=.05)slow=Math.min(40,slow+1);else slow=Math.max(0,slow-.5);if(slow>14&&slowK>.5){slowK=Math.max(.5,slowK-.15);slow=quick=0;if(t-upAt<4000)quickMin=Math.min(2400,quickMin*2)}else if(slowK<1){quick=dt<.022?quick+1:Math.max(0,quick-2);if(quick>quickMin){slowK=Math.min(1,slowK+.1);quick=0;upAt=t}}}else if(slowK<1)sharp=true;if(b.width>1&&!CLIP.busy)draw(Math.round(b.width*d),Math.round(b.height*d),true)}}if(sharp&&!moving&&!grab&&!fp.on){sharp=false}if(farOn&&!moving&&!grab&&!fp.on)dirty=true;requestAnimationFrame(tick)}
 
 /* ---------- panel ---------- */
 const BOX={};
@@ -3182,11 +3219,11 @@ const FLOWER=/^[*:](flower_\w+|poppy|dandelion|blue_orchid|allium|azure_bluet|\w
 const NQ={low:[18,7,14,9,20],medium:[38,10,22,14,34],high:[70,14,30,22,60]}[qNow],NQD={low:.6,medium:.82,high:1}[qNow]; // slower devices grow fewer plants, so the dials stay smooth on phones
  // blades, near, far, far blades, leaves
 /* A patch of grass one block wide. Three different ones are mixed so no pattern shows */
-function tuft(n,lo,hi,w,seed,heads){const P=[],C=[],I=[],h=(i,s)=>hash(i*1.7+seed*13.1,s,i*.31);for(let i=0;i<n;i++){const x=h(i,1)-.5,z=h(i,2)-.5,a=h(i,3)*6.283,H=lo+(hi-lo)*Math.pow(h(i,4),1.4),b=(.12+h(i,5)*.55)*H,dx=Math.cos(a+1.4),dz=Math.sin(a+1.4),wx_=Math.cos(a)*w/2,wz=Math.sin(a)*w/2,dry=h(i,6)>.9?1:0,g=.8+h(i,7)*.4,k=P.length/3;
-  for(let j=0;j<3;j++){const t=j/3,q=1-t*.45,cx=x+dx*b*t*t,cz=z+dz*b*t*t,y=H*t;P.push(cx-wx_*q,y,cz-wz*q,cx+wx_*q,y,cz+wz*q);const s=.22+t*.9;for(let m=0;m<2;m++)C.push((dry?.5:.21)*s*g,(dry?.42:.5)*s*g,(dry?.17:.075)*s*g)}P.push(x+dx*b,H,z+dz*b);C.push((dry?.62:.32)*g,(dry?.52:.68)*g,(dry?.24:.12)*g);
+function tuft(n,lo,hi,w,seed,heads){const P=[],C=[],I=[],M=[],h=(i,s)=>hash(i*1.7+seed*13.1,s,i*.31);for(let i=0;i<n;i++){const x=h(i,1)-.5,z=h(i,2)-.5,a=h(i,3)*6.283,H=lo+(hi-lo)*Math.pow(h(i,4),1.4),b=(.12+h(i,5)*.55)*H,dx=Math.cos(a+1.4),dz=Math.sin(a+1.4),wx_=Math.cos(a)*w/2,wz=Math.sin(a)*w/2,dry=h(i,6)>.9?1:0,g=.8+h(i,7)*.4,k=P.length/3;
+  for(let j=0;j<3;j++){const t=j/3,q=1-t*.45,cx=x+dx*b*t*t,cz=z+dz*b*t*t,y=H*t;P.push(cx-wx_*q,y,cz-wz*q,cx+wx_*q,y,cz+wz*q);M.push(cx,y,cz,cx,y,cz);const s=.22+t*.9;for(let m=0;m<2;m++)C.push((dry?.5:.21)*s*g,(dry?.42:.5)*s*g,(dry?.17:.075)*s*g)}P.push(x+dx*b,H,z+dz*b);M.push(x+dx*b-wx_*.16,H,z+dz*b-wz*.16);C.push((dry?.62:.32)*g,(dry?.52:.68)*g,(dry?.24:.12)*g);
   I.push(k,k+1,k+3,k,k+3,k+2,k+2,k+3,k+5,k+2,k+5,k+4,k+4,k+5,k+6);
-  if(heads&&h(i,8)>.72){const m=P.length/3;for(const[u,v]of[[0,-1.6],[.7,.2],[0,2.6],[-.7,.2]]){P.push(x+dx*b+wx_*u,H+v*.034,z+dz*b+wz*u);C.push(.6*g,.5*g,.26*g)}I.push(m,m+1,m+2,m,m+2,m+3)}}
- const q=new THREE.BufferGeometry;q.setAttribute('position',new THREE.Float32BufferAttribute(P,3));q.setAttribute('color',new THREE.Float32BufferAttribute(C,3));q.setAttribute('normal',new THREE.Float32BufferAttribute(new Float32Array(P.length).map((_,i)=>i%3===1?1:0),3));q.setIndex(I);return q}
+  if(heads&&h(i,8)>.72){const m=P.length/3;for(const[u,v]of[[0,-1.6],[.7,.2],[0,2.6],[-.7,.2]]){P.push(x+dx*b+wx_*u,H+v*.034,z+dz*b+wz*u);M.push(x+dx*b,H+.017,z+dz*b);C.push(.6*g,.5*g,.26*g)}I.push(m,m+1,m+2,m,m+2,m+3)}}
+ const q=new THREE.BufferGeometry;q.setAttribute('position',new THREE.Float32BufferAttribute(P,3));q.setAttribute('color',new THREE.Float32BufferAttribute(C,3));q.setAttribute('normal',new THREE.Float32BufferAttribute(new Float32Array(P.length).map((_,i)=>i%3===1?1:0),3));q.setAttribute('aMid',new THREE.Float32BufferAttribute(M.flatMap((v,i)=>i%3===2?[v,0]:[v]),4)); /* the fourth number is 0 here; shapes without this list read 1 there and are left alone */q.setIndex(I);return q}
 /* Leaves that fill one block and spill past its edges, with light coming from outside in */
 function bough(n,s,seed){const P=[],N=[],C=[],I=[],h=(i,q)=>hash(i*2.3+seed*7.9,q,i*.57),v=new THREE.Vector3,u=new THREE.Vector3,w=new THREE.Vector3;for(let i=0;i<n;i++){const a=h(i,1)*6.283,y=h(i,2)*2-1,r=Math.sqrt(1-y*y);v.set(r*Math.cos(a),y,r*Math.sin(a));const R_=.34+h(i,3)*.42,c=v.clone().multiplyScalar(R_),d=new THREE.Vector3(v.x+h(i,4)-.5,v.y*.6+h(i,5)*.7-.5,v.z+h(i,6)-.5).normalize();u.set(h(i,7)-.5,h(i,8)-.7,h(i,9)-.5).cross(d).normalize();w.crossVectors(d,u);const L_=s*(.75+h(i,10)*.6),W=L_*.46,k=P.length/3,g=(.62+R_*.62)*(.82+h(i,11)*.36);
   const put=(a_,b_,f)=>{P.push(c.x+w.x*a_+u.x*b_+d.x*f,c.y+w.y*a_+u.y*b_+d.y*f,c.z+w.z*a_+u.z*b_+d.z*f);N.push(v.x*.75+d.x*.25,v.y*.7+.35,v.z*.75+d.z*.25);C.push(g,g,g*.96)};put(0,-L_/2,-.02);put(W/2,0,.02);put(0,L_/2,-.03);put(-W/2,0,.02);I.push(k,k+1,k+2,k,k+2,k+3)}
@@ -3235,7 +3272,21 @@ function vineStrand(seed){const o={P:[],C:[],N:[],I:[]},h=(i,q)=>hash(i*2.7+seed
    for(let l=0;l<2;l++){const e=s_*31+j*3+l,a=h(e,5)*6.283,L=.1+h(e,6)*.08,W=L*.7,dr=-.5-h(e,7)*.5,k=o.P.length/3,g=.75+h(e,8)*.5,ax=Math.cos(a),az=Math.sin(a),cy=y0+(y1-y0)*h(e,9);
     const pt=(u,v)=>{o.P.push(x+ax*u-az*v,cy+dr*u*.6,z+az*u+ax*v);o.N.push(ax*.5,.8,az*.5)};pt(0,0);pt(L*.5,W*.5);pt(L,0);pt(L*.5,-W*.5);o.C.push(.55*g,.6*g,.5*g,g,g,g,1.15*g,1.15*g,1.1*g,g,g,g);o.I.push(k,k+1,k+2,k,k+2,k+3)}x=x1;z=z1}}return joinG([o])}
 const rosette=seed=>joinG([petalRing(6,.34,.13,1.1,0,seed,-.5),petalRing(5,.24,.11,1.9,0,seed+1.3,-.3)]);
-let natGeo=null,natMat=null;const natKit=()=>natGeo||=(()=>{const soft=m=>{asEnv(m);const f=m.onBeforeCompile;m.onBeforeCompile=s=>{f(s);s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>','if(length(vViewPosition)<26.)discard;vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;')};m.customProgramCacheKey=()=>'soft';return m};natMat={blade:soft(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85,side:THREE.DoubleSide})),petal:soft(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.6,side:THREE.DoubleSide})),bark:asEnv(new THREE.MeshStandardMaterial({vertexColors:true,roughness:1}))};
+let natGeo=null,natMat=null;const natKit=()=>natGeo||=(()=>{/* thin: a blade that would be narrower than a screen pixel is drawn one pixel wide and that much fainter instead. A blade thinner than a pixel
+   is either hit or missed by chance, and that sparkles when the camera moves. Only in the main picture, where edges are smoothed (uCut). */
+ const soft=(m,thin)=>{asEnv(m);if(thin)softCut(m);const f=m.onBeforeCompile;m.onBeforeCompile=s=>{f(s);s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>','if(length(vViewPosition)<26.)discard;vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;');
+  if(thin){s.uniforms.uCut=CUT;s.uniforms.uViewH=VIEWH;s.vertexShader='attribute vec4 aMid;uniform float uCut,uViewH;varying float vCov;\n'+s.vertexShader.replace('#include <begin_vertex>',`vec3 transformed=vec3(position);vCov=1.;{float th=1.-aMid.w;vec3 mid=mix(position,aMid.xyz,th),sd=position-mid;vec4 m4=vec4(mid,1.),s4=vec4(sd,0.);
+   #ifdef USE_INSTANCING
+   m4=instanceMatrix*m4;s4=instanceMatrix*s4;
+   #endif
+   float z=-(modelViewMatrix*m4).z,px=length((modelViewMatrix*s4).xyz)*projectionMatrix[1][1]*uViewH/max(z,1e-3),k=uCut>.5&&th>.5?clamp(1.15/max(px,1e-4),1.,4.):1.;transformed=mid+sd*k;vCov=1./k;
+   /* far blades lose their dark foot and bright tip: at one or two pixels wide that contrast is only noise */
+   vec3 mean=vec3(.14,.335,.05);
+   #ifdef USE_INSTANCING_COLOR
+   mean*=instanceColor;
+   #endif
+   vColor.rgb=mix(vColor.rgb,mean,(1.-smoothstep(1.,3.5,px))*.8*th);}`);
+   s.fragmentShader='varying float vCov;\n'+s.fragmentShader.replace('/*CUT*/','diffuseColor.a*=vCov;')}};m.customProgramCacheKey=()=>thin?'softthin':'soft';return m};natMat={blade:soft(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85,side:THREE.DoubleSide}),true),petal:soft(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.6,side:THREE.DoubleSide})),bark:asEnv(new THREE.MeshStandardMaterial({vertexColors:true,roughness:1}))};
  const[n,,,f,l]=NQ;return{...flowerKit(),short:[1,2,3].map(i=>tuft(n,.1,.3,.034,i)),shortF:[4,5].map(i=>tuft(f,.12,.3,.075,i)),tall:[6,7,8].map(i=>tuft(Math.round(n*.42),.45,1.05,.045,i,1)),tallF:[9].map(i=>tuft(Math.round(f*.6),.4,.95,.09,i,1)),leaf:[1,2,3].map(i=>bough(l,qNow==='low'?.3:.23,i)),leafF:[4,5].map(i=>bough(Math.max(9,l*.4|0),.38,i)),trunk:trunk(.36),big:trunk(.66),root:(()=>{const g=trunk(.36,14,4),p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i),a=Math.atan2(p.getZ(i),p.getX(i)),k=1+Math.pow(1-Math.min(1,y),3)*(.55+.45*Math.sin(a*5));p.setX(i,p.getX(i)*k);p.setZ(i,p.getZ(i)*k)}g.computeVertexNormals();return g})(),limb:trunk(.13,6,1),cap:(()=>{const g=new THREE.SphereGeometry(.37,14,4,0,6.2832,0,Math.PI/2);g.scale(1,.18,1);g.setAttribute('color',new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count*3).fill(1),3));return g})(),ivy:[1,2].map(i=>ivyPatch(36,i)),ivyF:[ivyPatch(14,3)],strand:[1,2,3].map(vineStrand),rosette:[1,2].map(rosette)}})();
 const avgOf=t=>{if(!tiles.slots.has(t))return new THREE.Color('#5a8a3a');const c=(tiles.avg||=new Map);if(c.has(t))return c.get(t);const n=tiles.size,i=tiles.slots.get(t),d=tiles.x.getImageData(i%COLS_*n,(i/COLS_|0)*n,n,n).data;let r=0,g=0,b=0,k=0;for(let j=0;j<d.length;j+=4)if(d[j+3]>100){r+=d[j];g+=d[j+1];b+=d[j+2];k++}const q=new THREE.Color().setRGB(r/k/255,g/k/255,b/k/255,THREE.SRGBColorSpace);c.set(t,q);return q};
 function lawnTile(){ // a finer picture for the ground under the blades
@@ -3396,7 +3447,8 @@ function reliefSync(){if(!tiles)return;if(REL.of!==tiles){REL.tex?.dispose();con
  if(REL.done.size===tiles.slots.size)return;const n=tiles.size;let any=false;for(const[k,i]of tiles.slots){if(REL.done.has(k))continue;REL.done.add(k);any=true;reliefPut(i,reliefOf(tiles.x.getImageData(i%COLS_*n,(i/COLS_|0)*n,n,n).data,n,REL.g,k));reliefPack(k,i,tiles)}if(any)REL.tex.needsUpdate=true}
 /* Called with the other surface settings each time the scene is applied */
 function reliefApply(s){const st=s.fx?rv(s,'surface'):1,on=st>1&&!!tiles,[d,n,p,sh]=RELS[st-1],k=Math.max(0,s.deep??100)/100;if(on)reliefSync();RELU.uRel.value.set(d*k,n*Math.min(1.6,k),Math.min(.8,p*Math.sqrt(k)),sh);RELU.uRelFar.value=(qNow==='low'?26:touch?36:60)*U;
- for(const m of[roomMat.lit,roomMat.shiny])if(!!m.defines.RELIEF!==on){if(on)m.defines.RELIEF=1;else delete m.defines.RELIEF;m.needsUpdate=true}}
+ const rk=phone||qNow==='low'?2:4; // lines of sight for each screen pixel: 4 kills the sparkle, 2 is what a phone can afford
+ for(const m of[roomMat.lit,roomMat.shiny])if(!!m.defines.RELIEF!==on||on&&m.defines.RELK!==rk){if(on){m.defines.RELIEF=1;m.defines.RELK=rk}else{delete m.defines.RELIEF;delete m.defines.RELK}m.needsUpdate=true}}
 const RELGL=`#ifdef RELIEF
 uniform sampler2D uRelT;uniform vec4 uRel;uniform float uRelG,uRelFar;float rSun=1.;vec3 rNorm;
 float rTop(ivec2 T,ivec2 c){int g=int(uRelG);return texelFetch(uRelT,T*g+ivec2((c.x%g+g)%g,(c.y%g+g)%g),0).r;}
@@ -3406,22 +3458,40 @@ vec3 rPert(vec3 p,vec3 n,vec2 d,float fd){vec3 sx=normalize(dFdx(p)),sy=normaliz
 /* Takes the place of the normal texture lookup */
 const RELMAP=`#ifdef RELIEF
 {float room=step(.5,uHemi); /* a room has no sky light to soften the sides that face away from the lamp */
- vec3 P=-vViewPosition,N=normalize(vNormal);if(dot(N,P)>0.)N=-N;rNorm=N;vec2 A=vec2(${COLS_}.,${ROWS_}.),g0=dFdx(vMapUv),g1=dFdy(vMapUv),ruv=vMapUv;vec3 q0=dFdx(P),q1=dFdy(P),c1=cross(q1,N),c0=cross(N,q0);float dt=dot(q0,c1),far=length(P),near=(1.-smoothstep(uRelFar*.45,uRelFar,far))*(1.-.85*smoothstep(.35,1.1,sqrt(length(g0*A)*length(g1*A))*uRelG)),pit=0.;
- if(abs(dt)>1e-9&&near>0.){vec3 gu=(c1*g0.x+c0*g1.x)/dt*A.x,gv=(c1*g0.y+c0*g1.y)/dt*A.y;vec2 t=vMapUv*A,F=floor(t),p=fract(t)*uRelG;ivec2 T=ivec2(F),c=ivec2(floor(p));float dep=uRel.x*near*17.07,s=0.;vec3 V=P/far,wn=vec3(0.);
-  if(dep>.01){vec2 D=vec2(dot(gu,V),dot(gv,V))*uRelG/max(-dot(V,N),.2),iv=1./max(abs(D),vec2(1e-6)),sd=sign(D),tm=(vec2(c)+step(0.,D)-p)/(sign(D)*max(abs(D),vec2(1e-6)));ivec2 st=ivec2(sd);
-   for(int i=0;i<20;i++){float dc=(1.-rTop(T,c))*dep;if(i>0&&s>dc+1e-4)break;wn=vec3(0.);float nx=min(tm.x,tm.y);if(nx>=dc){s=dc;break;}s=nx;if(tm.x<tm.y){c.x+=st.x;tm.x+=iv.x;wn=-normalize(gu)*sd.x;}else{c.y+=st.y;tm.y+=iv.y;wn=-normalize(gv)*sd.y;}}
-   vec2 pp=clamp(p+D*s,vec2(c)+.02,vec2(c)+.98);ruv=(F+mod(pp,uRelG)/uRelG)/A;
-   #if NUM_DIR_LIGHTS>2
-   if(uRel.w>.5){vec3 L=uHemi<.5?directionalLights[2].direction:directionalLights[0].direction;float nl=dot(N,L);if(nl>.03){vec2 E=vec2(dot(gu,L),dot(gv,L))*uRelG/max(nl,.16),es=sign(E),ei=1./max(abs(E),vec2(1e-6)),em;ivec2 k=c,et=ivec2(es);vec2 q=pp;if(dot(wn,wn)>.5){q+=vec2(dot(wn,normalize(gu)),dot(wn,normalize(gv)))*.06;k=ivec2(floor(q));}em=(vec2(k)+step(0.,E)-q)/(es*max(abs(E),vec2(1e-6)));
-    for(int i=0;i<10;i++){float ns=min(em.x,em.y);if(ns>=s)break;if(em.x<em.y){k.x+=et.x;em.x+=ei.x;}else{k.y+=et.y;em.y+=ei.y;}if((1.-rTop(T,k))*dep<s-ns-.03){rSun=mix(1.,.12+.5*room,near);break;}}}}
+ vec3 P=-vViewPosition,N=normalize(vNormal);if(dot(N,P)>0.)N=-N;rNorm=N;vec2 A=vec2(${COLS_}.,${ROWS_}.),g0=dFdx(vMapUv),g1=dFdy(vMapUv);vec3 q0=dFdx(P),q1=dFdy(P),c1=cross(q1,N),c0=cross(N,q0);float dt=dot(q0,c1),far=length(P),near=(1.-smoothstep(uRelFar*.45,uRelFar,far))*(1.-.85*smoothstep(.35,1.1,sqrt(length(g0*A)*length(g1*A))*uRelG));vec4 rCol;
+ if(abs(dt)>1e-9&&near>0.){vec3 gu=(c1*g0.x+c0*g1.x)/dt*A.x,gv=(c1*g0.y+c0*g1.y)/dt*A.y,nu=normalize(gu),nv=normalize(gv),V=P/far,nSum=vec3(0.);vec2 t=vMapUv*A,F=floor(t);ivec2 T=ivec2(F);float dep=uRel.x*near*17.07,sSum=0.;rCol=vec4(0.);
+  vec2 D=vec2(dot(gu,V),dot(gv,V))*uRelG/max(-dot(V,N),.2),iv=1./max(abs(D),vec2(1e-6)),sd=sign(D);ivec2 st=ivec2(sd);
+  #if NUM_DIR_LIGHTS>2
+  vec3 L=uHemi<.5?directionalLights[2].direction:directionalLights[0].direction;float nl=dot(N,L);vec2 E=vec2(dot(gu,L),dot(gv,L))*uRelG/max(nl,.16),es=sign(E),ei=1./max(abs(E),vec2(1e-6));ivec2 et=ivec2(es);
+  #endif
+  /* A few lines of sight for each screen pixel, spread inside it. One alone lands on a pixel's bright side wall or misses it by chance, and that sparkles when the camera moves */
+  for(int j=0;j<RELK;j++){
+   #if RELK==4
+   vec2 o=j==0?vec2(-.125,-.375):j==1?vec2(.375,-.125):j==2?vec2(.125,.375):vec2(-.375,.125);
+   #elif RELK==2
+   vec2 o=j==0?vec2(-.25,-.25):vec2(.25,.25);
+   #else
+   vec2 o=vec2(0.);
    #endif
-  }
-  float h=rTop(T,c);pit=(1.-h)*uRel.z*near;if(dot(wn,wn)>.5){rNorm=normalize(mix(N,wn,(.8-.42*room)*near));pit=max(pit,uRel.z*.35*near);}else{vec2 gr=vec2(rTop(T,c+ivec2(1,0))-rTop(T,c-ivec2(1,0)),rTop(T,c+ivec2(0,1))-rTop(T,c-ivec2(0,1)));rNorm=normalize(N-(normalize(gu)*gr.x+normalize(gv)*gr.y)*uRel.y*.42*near);}}
- diffuseColor*=textureGrad(map,ruv,g0,g1);diffuseColor.rgb*=1.-pit;}
+   vec2 p=(clamp(t+(g0*o.x+g1*o.y)*A,F+.001,F+.999)-F)*uRelG,pp=p;ivec2 c=ivec2(floor(p));float s=0.,sun=1.;vec3 wn=vec3(0.);
+   if(dep>.01){vec2 tm=(vec2(c)+step(0.,D)-p)/(sign(D)*max(abs(D),vec2(1e-6)));
+    for(int i=0;i<20;i++){float dc=(1.-rTop(T,c))*dep;if(i>0&&s>dc+1e-4)break;wn=vec3(0.);float nx=min(tm.x,tm.y);if(nx>=dc){s=dc;break;}s=nx;if(tm.x<tm.y){c.x+=st.x;tm.x+=iv.x;wn=-nu*sd.x;}else{c.y+=st.y;tm.y+=iv.y;wn=-nv*sd.y;}}
+    pp=clamp(p+D*s,vec2(c)+.02,vec2(c)+.98);
+    #if NUM_DIR_LIGHTS>2
+    if(uRel.w>.5&&nl>.03){vec2 em;ivec2 k=c;vec2 q=pp;if(dot(wn,wn)>.5){q+=vec2(dot(wn,nu),dot(wn,nv))*.06;k=ivec2(floor(q));}em=(vec2(k)+step(0.,E)-q)/(es*max(abs(E),vec2(1e-6)));
+     for(int i=0;i<10;i++){float ns=min(em.x,em.y);if(ns>=s)break;if(em.x<em.y){k.x+=et.x;em.x+=ei.x;}else{k.y+=et.y;em.y+=ei.y;}if((1.-rTop(T,k))*dep<s-ns-.03){sun=mix(1.,.12+.5*room,near);break;}}}
+    #endif
+   }
+   float h=rTop(T,c),pit=(1.-h)*uRel.z*near;vec3 n;if(dot(wn,wn)>.5){n=normalize(mix(N,wn,(.8-.42*room)*near));pit=max(pit,uRel.z*.35*near);}else{vec2 gr=vec2(rTop(T,c+ivec2(1,0))-rTop(T,c-ivec2(1,0)),rTop(T,c+ivec2(0,1))-rTop(T,c-ivec2(0,1)));n=normalize(N-(nu*gr.x+nv*gr.y)*uRel.y*.42*near);}
+   vec4 k=textureGrad(map,(F+mod(pp,uRelG)/uRelG)/A,g0,g1);k.rgb*=1.-pit;rCol+=k;nSum+=n;sSum+=sun;}
+  rCol/=float(RELK);rNorm=normalize(nSum);rSun=sSum/float(RELK);}
+ else rCol=textureGrad(map,vMapUv,g0,g1);
+ diffuseColor*=rCol;}
 #else
 #include <map_fragment>
 #endif
 `;
+
 const RELSUN='\n#ifdef RELIEF\nif(UNROLLED_LOOP_INDEX==(uHemi<.5?2:0))directLight.color*=rSun;\n#endif\n';
 
 /* ---------- the normal Minecraft font. The game keeps it as a picture, so this turns that picture into a real font ---------- */
@@ -5689,8 +5759,8 @@ function farMat(){if(roomMat.far)return roomMat.far;const m=asEnv(new THREE.Mesh
  m.onBeforeCompile=s=>{base(s);Object.assign(s.uniforms,{uFarHz:FARU.hz,uFarMist:FARU.mist,uFarN:FARU.n});
   s.vertexShader='attribute vec3 tile;varying vec3 vTile;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvTile=tile;');
   s.fragmentShader='uniform vec4 uFarHz;uniform vec3 uFarMist;uniform float uFarN;varying vec3 vTile;\n'+s.fragmentShader
-   .replace('#include <map_fragment>',`{vec2 fT=floor(vTile.xy+.5),fq=fract(vMapUv),fx=dFdx(vMapUv),fy=dFdy(vMapUv);float fl=clamp(.5*log2(max(dot(fx,fx),dot(fy,fy))+1e-12)+log2(uFarN),0.,log2(uFarN)-1.),fh=.5*exp2(fl)/uFarN;fq=clamp(fq,fh,1.-fh);
-    vec4 fc=textureLod(map,vec2((fT.x+fq.x)/${COLS_}.,1.-(fT.y+fq.y)/${ROWS_}.),fl);if(vTile.z<0.){fc.rgb*=mix(.55,1.,fc.a);fc.a=1.;}diffuseColor*=fc;diffuseColor.rgb*=min(abs(vTile.z),1.);}`)
+   .replace(pxMapOf(),`{vec2 fT=floor(vTile.xy+.5),fq=fract(vMapUv),fx=dFdx(vMapUv),fy=dFdy(vMapUv);float fl=clamp(.5*log2(max(dot(fx,fx),dot(fy,fy))+1e-12)+log2(uFarN),0.,log2(uFarN)-1.),fh=.5*exp2(fl)/uFarN;fq=clamp(fq,fh,1.-fh);
+    vec4 fc=${pxOn()?`pxTex(map,vec2((fT.x+clamp(fract(vMapUv.x),.002,.998))/${COLS_}.,1.-(fT.y+clamp(fract(vMapUv.y),.002,.998))/${ROWS_}.),fx/vec2(${COLS_}.,${ROWS_}.),fy/vec2(${COLS_}.,${ROWS_}.))`:`textureLod(map,vec2((fT.x+fq.x)/${COLS_}.,1.-(fT.y+fq.y)/${ROWS_}.),fl)`};if(vTile.z<0.){fc.rgb*=mix(.55,1.,fc.a);fc.a=1.;}diffuseColor*=fc;diffuseColor.rgb*=min(abs(vTile.z),1.);}`)
    .replace('#include <opaque_fragment>','if(abs(vTile.z)>1.5)outgoingLight=diffuseColor.rgb*(abs(vTile.z)-1.)*1.7;\n#include <opaque_fragment>')
    .replace('gl_FragColor.rgb=mix(gl_FragColor.rgb,fC,fF);',`{float fD=vFogDepth/uFarHz.z;fF=min(fF,fD<1.?mix(uFarHz.x,uFarHz.y,fD):mix(uFarHz.y,1.,min(1.,(fD-1.)*2.)));
     #ifdef STANDARD
