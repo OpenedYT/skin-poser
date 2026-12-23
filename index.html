@@ -448,11 +448,14 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 .vssaves{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}.vssaves button{display:grid;gap:2px;text-align:left;padding:10px 12px;min-height:60px;align-content:center}.vssaves strong{font-weight:500}.vssaves small{font-size:12.5px;opacity:.82;line-height:1.3}
 .vsprog{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;align-items:center}.vsprog>div{grid-column:1/-1;height:14px;background:var(--bg);border-radius:3px;overflow:hidden}.vsprog i{display:block;height:100%;background:linear-gradient(90deg,var(--hot),#c9fff0);transition:width .25s}.vsprog span{color:var(--dim);font-size:14px}
 .vsdone{margin:12px 0 0;padding:10px 12px;background:#12392f;border-radius:4px;line-height:1.45;animation:vsrise .4s both}.vshow{margin-top:12px;padding:10px 12px;background:var(--bg);border-radius:4px;font-size:14.5px;line-height:1.45}.vshow summary{cursor:pointer;font-weight:500;min-height:30px}.vshow ol{margin:8px 0 2px;padding-left:22px}.vshow li{margin:4px 0}.vshow p{margin:6px 0;color:var(--dim)}.vshow b,.vshow strong{font-weight:500;color:var(--hot)}.vshow>strong{display:block;color:var(--ink)}
+.vspanel{margin:12px 0 0}.vspanel button{min-height:48px;font-size:16px;display:grid;align-content:center;justify-items:center;gap:1px;transition:box-shadow .2s}.vspanel small{font-size:12px;font-weight:400;opacity:.85;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vspanel .lit{box-shadow:inset 0 -3px 0 var(--hot),0 0 14px #8ff1d744}
+.vsgh{margin:14px 0 6px;font-size:12.5px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}#vsfx .vschips button[aria-pressed=true]{animation:vspop .25s}@keyframes vspop{50%{transform:scale(1.06)}}#vsfx .hint{margin-bottom:0}#vsfxsl,#vsfx{animation:vsrise .3s both}
 .vs .sm{display:none}
 @media(min-width:901px){.wsbody.vsfit{overflow:hidden;display:flex;flex-direction:column}.vsfit .vs{flex:1 1 auto;min-height:0;width:100%}.vsfit .vsgrid{height:100%;align-items:stretch}.vsfit .vsmain,.vsfit .vsside{overflow:auto;min-height:0;padding-bottom:20px;scrollbar-width:thin}}
 @media(max-width:900px){.vsgrid{grid-template-columns:1fr}.vssteps{grid-template-columns:1fr}.wsbody.vsfit{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
  #vsdock{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));background:var(--bar);box-shadow:0 -1px 0 var(--rail),0 -10px 24px #0008;flex-wrap:nowrap;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 8px}
  #vsdock .vsstat{grid-row:1;grid-column:1/-1;min-height:16px;font-size:12.5px}#vsdock .vsstat:empty{display:none}#vsdock .vsab{flex:1 1 auto}.vs .sm{display:inline}.vs .lg{display:none}.vswavebox{height:96px}.vsplay{width:50px;min-height:50px}}
+@media(max-width:900px){.vsside{scroll-margin-top:8px}}
 @media(max-width:520px){.vsfile>header{flex-wrap:wrap}.vsfile>header strong{flex-basis:100%}.vsfile>header small{flex:1 1 auto}.vschips button{font-size:14.5px;padding:6px 10px}.vsown{flex-wrap:wrap}.vsown .line{flex-basis:100%}.vsown button{flex:1 1 auto}}
 .hubstill .vs *,.hubstill .vs *::before{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){.vs *,.vs *::before{animation:none!important;transition:none!important}}
@@ -6461,12 +6464,139 @@ if(PACK===null)pref({id:'app.offline',group:'offline',groupName:'Without interne
 cmd('offline.status','Says whether the app can open without internet here, and how much it has kept.',async()=>{if(!OFFOK)return{can:false,why:PACK===null?'This browser or address cannot do it.':'Only the website copy can work without internet.'};let files=0;for(const k of await caches.keys())if(k.startsWith('ostudios-'))files+=(await(await caches.open(k)).keys()).length;return{can:true,on:offOn(),ready:!!navigator.serviceWorker.controller,online:navigator.onLine,files}});
 cmd('offline.fill','Downloads every block texture now, so all of them work without internet. About 15 MB. Website copy only.',async()=>{if(!OFFOK)throw Error('Only the website copy can work without internet.');if(!offOn())throw Error('Turn on Work without internet first.');if(offBusy)return{busy:true};offBusy=true;try{await navigator.serviceWorker.ready;const L=[...Object.values(TEXF).filter(Boolean),'water_flow','lava_flow'].map(f=>'blocks/'+f),U=[...new Set(L)].map(f=>SRC+(f.endsWith('.tga')?f:f+'.png')),c=await caches.open('ostudios-tex-1');let done=0,miss=0,last=0;const job=async()=>{for(;;){const u=U.shift();if(!u)return;try{if(!await c.match(u)){const r=await fetch(u);if(r.ok)await c.put(u,r);else miss++}}catch{miss++}done++;if(Date.now()-last>700){last=Date.now();osSay(`Downloading textures, ${done} of ${done+U.length}.`)}}};await Promise.all([1,2,3,4,5,6].map(job));osSay(miss?`Done, but ${miss} could not be downloaded.`:'All of them are kept now.');return{files:done,missing:miss}}finally{offBusy=false}});
 
+/* ---------- the voice changer's sound engine: makes a voice higher, deeper, bigger, smaller, a robot, a whisper, a monster, a radio ----------
+   vsFxMake(H) is given the helpers of voicedsp.js and stands alone like it: it runs in a worker, on the page, and in Node for tests.
+   It sits in the chain after the cleaning steps and before smoother, loudness and the limiter. All sound is 48,000 samples a second, one channel.
+   The steps, in order:
+   1. pitch: the voice is cut into short pieces that are read faster or slower and joined where the wave lines up (so no clicks)
+   2. size, robot and whisper: 2048-sample frames. The shape of the mouth (the spectral envelope, riding on the tops of the voice's notes) is worked out for each frame.
+      Size slides that shape up or down. Robot and whisper put the shape on a buzz at one fixed note, or on hiss
+   3. wobble, growl, ring, radio (drive, static, a narrow band), muffle, echo and room
+   No part of this copies anybody's voice: it only bends the voice that goes in. */
+function vsFxMake(H){
+'use strict';
+const{SR,clamp,lin,bq,filt,makeFFT,resampler}=H,PI=Math.PI;
+const KEYS=['pitch','size','robot','whisper','growl','wobble','radio','space'],LIM={pitch:[-12,12],size:[-100,100]};
+const val=(F,k)=>{const l=LIM[k]||[0,100];return clamp(+F[k]||0,l[0],l[1])},ext=(X,k,d,a,b)=>{const v=X[k];return typeof v==='number'&&isFinite(v)?clamp(v,a,b):d};
+/* Is anything turned on? Sliders at zero and no extra layer, ring or muffle means the voice goes through untouched */
+const on=F=>{if(!F||typeof F!=='object')return false;for(const k of KEYS)if(Math.abs(val(F,k))>.001)return true;const X=F.x||{};return ext(X,'l2m',0,0,1)>0||ext(X,'rm',0,0,1)>0||ext(X,'lpf',0,0,20000)>0||ext(X,'hpf',0,0,20000)>0};
+/* the same random numbers every time, so what you hear in the piece is what gets saved */
+const rnd=seed=>{let s=seed|0||1;return()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return(s>>>0)/2147483648-1}};
+/* a line of samples waiting to go out. It starts with `pre` silent ones: how late the step runs */
+function fifo(pre){let buf=new Float32Array(Math.max(8192,pre*2)),a=0,b=pre,short=0;
+ return{put(x){if(b+x.length>buf.length){const len=b-a;if(len+x.length>buf.length){const n=new Float32Array((len+x.length)*2);n.set(buf.subarray(a,b));buf=n}else buf.copyWithin(0,a,b);a=0;b=len}buf.set(x,b);b+=x.length},
+  take(n){const o=new Float32Array(n),m=Math.min(n,b-a);if(m<n)short+=n-m;o.set(buf.subarray(a,a+m));a+=m;return o},get short(){return short}}}
+const dly=n=>{if(n<=0)return x=>x;const q=fifo(n);return x=>{q.put(x);return q.take(x.length)}};
+
+/* ----- 1. pitch. r is how much higher (2 is an octave up, .5 an octave down). What comes out is `lat` samples late and exactly as long as what went in.
+   The voice is first read r times faster (so it is higher but too short), then stretched back to its own length: pieces of 22 ms are laid one after
+   the other, each starting where its wave best matches the end of the piece before it, with a short crossfade. */
+function shifter(r){
+ const S=Math.round(SR*.022),O=Math.round(SR*clamp(.008/r,.006,.012))&~3,D=(Math.round(SR/65/r/2)+8)&~3,rs=resampler(r,1),PAD=S+D+64;
+ const lat=Math.ceil(S/2+r*(S/2+D+O))+96,made=fifo(lat),bnom=m=>Math.round((m*S+S/2+16)/r-S/2),R4=new Float32Array(O>>2),G4=new Float32Array((2*D+O)>>2),FADE=new Float32Array(O);
+ for(let i=0;i<O;i++)FADE[i]=.5-.5*Math.cos(PI*(i+.5)/O);
+ let Y=new Float32Array(PAD+16384),y0=-PAD,yn=PAD,m=0,tail=null;
+ const seg=()=>{const bn=bnom(m);let p=bn-y0;const o=new Float32Array(S);
+  if(tail){/* where does this piece start? first a rough look at every fourth sample, then a close look around the best spot */
+   const p0=bn-D-y0,n4=O>>2,L4=(2*D)>>2;let eref=0;for(let i=0;i<n4;i++){const j=i<<2,v=(tail[j]+tail[j+1]+tail[j+2]+tail[j+3])*.25;R4[i]=v;eref+=v*v}
+   let best=D;if(eref>1e-12){for(let i=0;i<G4.length;i++){const j=p0+(i<<2);G4[i]=(Y[j]+Y[j+1]+Y[j+2]+Y[j+3])*.25}
+    let e=1e-12,top=-1e9,at=L4>>1;for(let i=0;i<n4;i++)e+=G4[i]*G4[i];
+    for(let l=0;l<=L4;l++){let c=0;for(let i=0;i<n4;i++)c+=R4[i]*G4[l+i];const sc=c/Math.sqrt(e*eref+1e-20)-.02*Math.abs(l-(L4>>1))/L4;if(sc>top){top=sc;at=l}if(l<L4){e+=G4[l+n4]*G4[l+n4]-G4[l]*G4[l];if(e<1e-12)e=1e-12}}
+    let ftop=-1e9;for(let l=Math.max(0,(at<<2)-4);l<=Math.min(2*D,(at<<2)+4);l++){let c=0,e2=1e-12;for(let i=0;i<O;i+=2){const v=Y[p0+l+i];c+=tail[i]*v;e2+=v*v}const sc=c/Math.sqrt(e2);if(sc>ftop){ftop=sc;best=l}}}
+   p=p0+best;for(let i=0;i<O;i++)o[i]=tail[i]*(1-FADE[i])+Y[p+i]*FADE[i];o.set(Y.subarray(p+O,p+S),O)}
+  else o.set(Y.subarray(p,p+S));
+  tail=Y.slice(p+S,p+S+O);m++;const cut=bnom(m)-D-8-y0;if(cut>8192){Y.copyWithin(0,cut,yn);yn-=cut;y0+=cut}return o};
+ return{lat,get short(){return made.short},run(x){const y=rs.run(x);if(yn+y.length>Y.length){const n=new Float32Array((yn+y.length)*2);n.set(Y.subarray(0,yn));Y=n}Y.set(y,yn);yn+=y.length;
+  while(y0+yn>=bnom(m)+D+S+O)made.put(seg());return made.take(x.length)}}}
+
+/* ----- a buzz at one note for the robot: sharp little pulses, f0 times a second, as loud at every pitch they hold ----- */
+function pulses(f0){const T=SR/f0;let next=8,carry=new Float32Array(17);
+ return n=>{const o=new Float32Array(n+17);o.set(carry);while(next<n+8){const c=next,i1=Math.floor(c+8);for(let i=Math.max(0,Math.ceil(c-8));i<=i1;i++){const d=i-c;o[i]+=(Math.abs(d)<1e-9?1:Math.sin(PI*d)/(PI*d))*(.5+.5*Math.cos(PI*d/8.5))}next+=T}next-=n;carry=o.slice(n,n+17);return o.subarray(0,n)}}
+
+/* ----- 2. size, robot and whisper. w: how far the shape of the mouth slides (above 1 is a smaller mouth and throat, below 1 a bigger one).
+   robot and whisper: 0 to 1, how much of the voice is swapped for the buzz or the hiss. It runs 2048 samples late ----- */
+let FFT2=null,FFTQ=null,WIN2=null;
+function shaper(w,robot,whisper,rf,rn,seed){
+ const N=2048,HOP=512,NB=N/2+1,fft=FFT2||(FFT2=makeFFT(N));if(!WIN2){WIN2=new Float64Array(N);for(let i=0;i<N;i++)WIN2[i]=Math.sqrt(.5-.5*Math.cos(2*PI*i/N))}
+ const W=WIN2,ibuf=new Float32Array(N),obuf=new Float32Array(N),re=new Float64Array(N),im=new Float64Array(N),cr=new Float64Array(NB+1),ci=new Float64Array(NB+2),E=new Float64Array(NB),G=new Float64Array(NB).fill(1),lg=new Float64Array(NB);
+ const voc=robot>.001||whisper>.001,pbuf=new Float32Array(N),nbuf=new Float32Array(N),pr=new Float64Array(N),pi=new Float64Array(N),nr=new Float64Array(N),ni=new Float64Array(N),gen=voc?pulses(rf):null,rand=rnd(seed),done=fifo(HOP);
+ const dry=Math.sqrt((1-robot)*(1-whisper)),ra=Math.sqrt(robot),wa=Math.sqrt(whisper*(1-robot)),warp=Math.abs(w-1)>.004;
+ /* the buzz hands over to hiss in the top of the sound, so S and T can still be told apart; a whisper has little low end */
+ const MX=new Float64Array(NB),TILT=new Float64Array(NB),LOW=new Float64Array(NB),RT=new Float64Array(NB),PC=new Float64Array(NB),PS=new Float64Array(NB),K400=Math.round(400*N/SR);for(let k=0;k<NB;k++){const f=k*SR/N;const hi=1+2.2*clamp((f-1200)/3300,0,1);MX[k]=rn*clamp((f-3000)/3500,0,1);RT[k]=hi*clamp(f/240,.3,1);
+  /* each pulse of the buzz is smeared over a few thousandths of a second (low notes first, high ones later). It sounds the same, but its peaks are much lower, so it can be made as loud as a voice */
+  const ph=2*PI*.006*(f<6000?Math.pow(f,1.5)/Math.sqrt(6000)/1.5:6000/1.5+f-6000);PC[k]=Math.cos(ph);PS[k]=-Math.sin(ph);TILT[k]=clamp(f/700,.12,1);LOW[k]=clamp((f-110)/250,0,1)}
+ let fill=0,hs=5;const n0=Math.floor(SR/480*512/N),n1=Math.floor(SR/62*512/N),PKMIN=.11,fftq=FFTQ||(FFTQ=makeFFT(512)),qr=new Float64Array(512),qi=new Float64Array(512); // the lowest 6 kHz, where a voice has its clear notes
+ const frame=()=>{for(let k=0;k<N;k++){re[k]=ibuf[k]*W[k];im[k]=0}fft(re,im);
+  /* the shape of the mouth: smooth the picture of the sound until the single notes of the voice are gone and only the hills are left */
+  let top=1e-12;for(let k=0;k<NB;k++){const p=re[k]*re[k]+im[k]*im[k];lg[k]=p;if(p>top)top=p}const fl=top*1e-7+1e-13;
+  /* under the lowest note of the voice there is no sound, and that is not the mouth: the shape is held level down there, so a deeper voice keeps its body */
+  {let kp=1;for(let k=2;k<=K400;k++)if(lg[k]>lg[kp])kp=k;for(let k=0;k<kp;k++)lg[k]=lg[kp]}
+  /* how far apart the single notes of the voice sit: the picture of the picture (the cepstrum) has a spike at the length of one beat of the voice */
+  for(let k=0;k<=256;k++){const v=.5*Math.log(lg[k]>fl?lg[k]:fl);qr[k]=v;if(k&&k<256)qr[512-k]=v}qi.fill(0);fftq(qr,qi,true);
+  let pk=0;for(let n=n0;n<=n1;n++)if(qr[n]>pk)pk=qr[n];let t0=0;if(pk>PKMIN)for(let n=n0;n<=n1;n++)if(qr[n]>=.7*pk&&qr[n]>=qr[n-1]&&qr[n]>=qr[n+1]){t0=n;break}
+  /* each point takes the loudest sound within half a note-gap on either side, so the shape rides on the tops of the notes; then it is smoothed over the same width */
+  hs+=.4*((t0?clamp(.55*512/t0,3,12):5)-hs);const h=Math.round(hs);
+  for(let k=0;k<NB;k++){let m=0;const a=k-h<0?0:k-h,b=k+h>NB-1?NB-1:k+h;for(let j=a;j<=b;j++)if(lg[j]>m)m=lg[j];cr[k]=.5*Math.log(m>fl?m:fl)}
+  for(let pass=0;pass<2;pass++){let run=0;ci[0]=0;for(let k=0;k<NB;k++){run+=cr[k];ci[k+1]=run}for(let k=0;k<NB;k++){const a=k-h<0?0:k-h,b=k+h>NB-1?NB-1:k+h;cr[k]=(ci[b+1]-ci[a])/(b-a+1)}}
+  for(let k=0;k<NB;k++)E[k]=Math.exp(cr[k]);
+  if(warp)for(let k=0;k<NB;k++){const s=k/w,i=Math.floor(s),e=i>=NB-1?E[NB-1]:E[i]+(E[i+1]-E[i])*(s-i);let g=e/E[k];g=g<.04?.04:g>25?25:g;if(LOW[k]<1)g=Math.pow(g,LOW[k]);G[k]=.45*G[k]+.55*g}
+  let ey=0;for(let k=0;k<NB;k++){const g=G[k];re[k]*=g;im[k]*=g;if(k)ey+=re[k]*re[k]+im[k]*im[k]}
+  if(voc){const p=gen(HOP);pbuf.copyWithin(0,HOP);pbuf.set(p,N-HOP);nbuf.copyWithin(0,HOP);for(let i=N-HOP;i<N;i++)nbuf[i]=rand();
+   for(let k=0;k<N;k++){pr[k]=pbuf[k]*W[k];pi[k]=0;nr[k]=nbuf[k]*W[k];ni[k]=0}fft(pr,pi);fft(nr,ni);for(let k=1;k<NB;k++){const a=pr[k],b=pi[k];pr[k]=a*PC[k]-b*PS[k];pi[k]=a*PS[k]+b*PC[k]}
+   let pp=0,pn=0;for(let k=1;k<NB;k++){pp+=pr[k]*pr[k]+pi[k]*pi[k];pn+=nr[k]*nr[k]+ni[k]*ni[k]}const nz=Math.sqrt(pp/(pn+1e-30));
+   let er=0,ew=0;for(let k=1;k<NB;k++){const e=E[k]*G[k],e2=e*RT[k],a=1-MX[k],b=MX[k]*nz,xr=(pr[k]*a+nr[k]*b)*e2,xi=(pi[k]*a+ni[k]*b)*e2,t=e*TILT[k],wr=nr[k]*t,wi=ni[k]*t;pr[k]=xr;pi[k]=xi;nr[k]=wr;ni[k]=wi;er+=xr*xr+xi*xi;ew+=wr*wr+wi*wi}
+   const sr=ra*Math.sqrt(ey/(er+1e-30)),sw=wa*Math.sqrt(ey/(ew+1e-30));
+   for(let k=1;k<NB;k++){re[k]=re[k]*dry+pr[k]*sr+nr[k]*sw;im[k]=im[k]*dry+pi[k]*sr+ni[k]*sw}re[0]*=dry;im[0]*=dry}
+  for(let k=1;k<N/2;k++){re[N-k]=re[k];im[N-k]=-im[k]}im[0]=0;im[N/2]=0;fft(re,im,true);
+  for(let k=0;k<N;k++)obuf[k]+=re[k]*W[k]*.5;done.put(obuf.subarray(0,HOP));obuf.copyWithin(0,HOP);obuf.fill(0,N-HOP);ibuf.copyWithin(0,HOP)};
+ return{lat:N,run(x){for(let i=0;i<x.length;i++){ibuf[N-HOP+fill++]=x[i];if(fill===HOP){fill=0;frame()}}return done.take(x.length)}}}
+
+/* ----- 3. the simpler steps, a sample at a time ----- */
+/* wobble: the pitch swims up and down (a moving delay), and the loudness can shake with it */
+function wobbler(rate,semi,trem){const dev=Math.pow(2,semi/12)-1,A=dev*SR/(2*PI*rate),d0=A+3,M=1<<Math.ceil(Math.log2(2*A+16)),buf=new Float32Array(M);let w=0,ph=0,ph2=1;const st=2*PI*rate/SR;
+ return{lat:Math.round(d0),run(x){for(let i=0;i<x.length;i++){buf[w&(M-1)]=x[i];ph2+=st*.13;ph+=st*(1+.18*Math.sin(ph2));const s=Math.sin(ph),d=d0+A*s,p=w-d,i0=Math.floor(p),t=p-i0,a=buf[(i0-1)&(M-1)],b=buf[i0&(M-1)],c=buf[(i0+1)&(M-1)],e=buf[(i0+2)&(M-1)];
+   let y=b+.5*t*(c-a+t*(2*a-5*b+4*c-e+t*(3*(b-c)+e-a)));if(trem>0)y*=1-trem*(.5+.5*Math.sin(ph*1.31+1.3));x[i]=y;w++}if(ph>1e6){ph%=2*PI;ph2%=2*PI}return x}}}
+/* squashes loud parts the way an overdriven speaker does. A: the level where it starts to bite */
+const drive=(x,k,A)=>{const n=A/Math.tanh(k);for(let i=0;i<x.length;i++)x[i]=n*Math.tanh(k*x[i]/A);return x};
+function echo(time,fb,mix){const M=Math.max(8,Math.round(time*SR)),buf=new Float32Array(M);let w=0,lp=0;return x=>{for(let i=0;i<x.length;i++){const d=buf[w];lp+=.45*(d-lp);buf[w]=x[i]+lp*fb;if(++w===M)w=0;x[i]+=d*mix}return x}}
+/* a room: eight ringing delays side by side, then four that smear (the well-known Freeverb layout). size 0 to 1 is how long it rings */
+function room(size,mix){const k=SR/44100,C=[1116,1188,1277,1356,1422,1491,1557,1617].map(n=>({b:new Float32Array(Math.round(n*k)),i:0,f:0})),A=[556,441,341,225].map(n=>({b:new Float32Array(Math.round(n*k)),i:0})),fb=.7+.28*size,dp=.2+.25*(1-size),wet=mix*2.2,dryg=1-.35*mix;
+ return x=>{for(let i=0;i<x.length;i++){const s=x[i]*.015;let o=0;for(const c of C){const y=c.b[c.i];o+=y;c.f=y*(1-dp)+c.f*dp;c.b[c.i]=s+c.f*fb;if(++c.i===c.b.length)c.i=0}
+   for(const a of A){const y=a.b[a.i],v=y-o;a.b[a.i]=o+y*.5;if(++a.i===a.b.length)a.i=0;o=v}x[i]=x[i]*dryg+o*wet}for(const c of C)if(Math.abs(c.f)<1e-30)c.f=0;return x}}
+
+/* ====================== the whole voice changer ======================
+   F: the sliders pitch (-12 to 12 half notes), size (-100 smaller to 100 bigger), robot, whisper, growl, wobble, radio, space (each 0 to 100),
+   and x, the fine print of a voice: rf (robot note, Hz), rn (hiss in the robot's top), gf (growl speed, Hz), gd (growl drive), wr (wobble speed, Hz),
+   wd (wobble depth, half notes), wt (wobble shake), rh and rl (radio band, Hz), rd (radio drive), rs (static), rc (crackle), rp (honk, dB),
+   st (room size), sm (room amount), et (echo time, seconds), ef (echo repeats), em (echo amount), l2 and l2m (a second voice: half notes and amount),
+   ring and rm (ring: Hz and amount), lpf and hpf (muffle: Hz).
+   ref: how loud the talking is, in dB. Gives {lat, run(x,v)} or null when nothing is on. v is the talking guess, passed along just as late. */
+function chain(F,ref){if(!on(F))return null;const X=F.x&&typeof F.x==='object'?F.x:{},A0=lin((isFinite(ref)?ref:-24)+11),st=[],sh=[];let lat=0;
+ const r=Math.pow(2,val(F,'pitch')/12),f=Math.pow(2,-val(F,'size')/200),robot=val(F,'robot')/100,whisper=val(F,'whisper')/100,growl=val(F,'growl')/100,wob=val(F,'wobble')/100,radio=val(F,'radio')/100,space=val(F,'space')/100;
+ const l2m=ext(X,'l2m',0,0,1),r2=Math.pow(2,ext(X,'l2',0,-24,24)/12),one=Math.abs(r-1)<1e-4,two=l2m>0;
+ if(!one||two){const a=one?null:shifter(r),b=two&&Math.abs(r2-1)>1e-4?shifter(r2):null,L=Math.max(a?a.lat:0,b?b.lat:0),da=dly(L-(a?a.lat:0)),db=dly(L-(b?b.lat:0));if(a)sh.push(a);if(b)sh.push(b);
+  st.push(x=>{if(!two)return da(a.run(x));const q=db(b?b.run(x):new Float32Array(x)),p=da(a?a.run(x):x),g=1-.3*l2m;for(let i=0;i<p.length;i++)p[i]=p[i]*g+q[i]*l2m;return p});lat+=L}
+ if(Math.abs(f/r-1)>.004||robot>.001||whisper>.001){const s=shaper(f/r,robot,whisper,ext(X,'rf',100,40,400),ext(X,'rn',.5,0,1),77);st.push(s.run);lat+=s.lat}
+ if(wob>.001){const w=wobbler(ext(X,'wr',5.5,.3,30),wob*ext(X,'wd',1.2,0,4),wob*ext(X,'wt',0,0,1));st.push(w.run);lat+=w.lat}
+ if(growl>.001){const gf=ext(X,'gf',38,8,200),gd=ext(X,'gd',.5,0,1),s1=2*PI*gf/SR,s2=s1*1.53;let p1=0,p2=.7;st.push(x=>{for(let i=0;i<x.length;i++){p1+=s1;p2+=s2;x[i]*=1-growl*.75*(.5+.5*(.65*Math.sin(p1)+.35*Math.sin(p2)))}if(p1>1e6){p1%=2*PI;p2%=2*PI}return gd>0?drive(x,1+5*growl*gd,A0):x})}
+ {const rm=ext(X,'rm',0,0,1);if(rm>0){const s=2*PI*ext(X,'ring',50,5,3000)/SR;let p=0;st.push(x=>{for(let i=0;i<x.length;i++){p+=s;x[i]*=1-rm+rm*Math.sin(p)}if(p>1e6)p%=2*PI;return x})}}
+ if(radio>.001){const hp=20*Math.pow(ext(X,'rh',380,20,3000)/20,radio),lp=20000*Math.pow(ext(X,'rl',3100,300,20000)/20000,radio),rd=ext(X,'rd',.6,0,1)*radio,rs=ext(X,'rs',.5,0,1)*radio,rc=ext(X,'rc',0,0,1)*radio,rp=ext(X,'rp',5,0,12)*radio;
+  const Fl=[filt(bq('hp',hp,.707)),filt(bq('hp',hp,.707)),filt(bq('lp',lp,.707)),filt(bq('lp',lp,.707))];if(rp>.1)Fl.push(filt(bq('pk',Math.sqrt(hp*lp)*1.25,1,rp)));
+  const rand=rnd(4242),hiss=A0*.09*rs,pc=rc*9/SR;let click=0;const cd=Math.exp(-1/(SR*.0012));
+  st.push(x=>{if(rd>.001)drive(x,1+6*rd,A0);if(hiss>0||pc>0)for(let i=0;i<x.length;i++){const u=rand();if(pc>0){if(Math.abs(u)<pc)click=A0*(.5+Math.abs(rand()))*(u<0?-1:1);x[i]+=click;click*=cd}x[i]+=u*hiss}for(const g of Fl)g(x);return x})}
+ {const lpf=ext(X,'lpf',0,0,20000),hpf=ext(X,'hpf',0,0,20000),Fl=[];if(lpf>0){Fl.push(filt(bq('lp',lpf,.707)));Fl.push(filt(bq('lp',lpf,.9)))}if(hpf>0){Fl.push(filt(bq('hp',hpf,.707)));Fl.push(filt(bq('hp',hpf,.707)))}if(Fl.length)st.push(x=>{for(const g of Fl)g(x);return x})}
+ if(space>.001){const et=ext(X,'et',0,0,1.5),em=ext(X,'em',.5,0,1)*space,sm=ext(X,'sm',.5,0,1)*space;if(et>.01&&em>.001)st.push(echo(et,ext(X,'ef',.35,0,.85),em));if(sm>.001)st.push(room(ext(X,'st',.55,0,1),sm))}
+ const dv=dly(lat);
+ return{lat,get short(){let n=0;for(const s of sh)n+=s.short;return n},run(x,v){let y=x;for(const g of st)y=g(y);return{x:y,v:v?dv(v):null}}}}
+return{KEYS,LIM,on,chain,shifter,shaper}}
+if(typeof module==='object')module.exports=vsFxMake;
+
 /* ---------- the voice studio's sound engine: listening (what is wrong) and cleaning (the chain of fixes) ----------
    Everything in vsDsp() stands alone: it uses nothing from the rest of the page, so the same code runs in a worker,
    on the page when a worker is not allowed, and in Node for tests. All sound in here is 48,000 samples a second.
    The order of the chain: clipping repair, rumble and desk bumps, noise (RNNoise), mouth clicks, breaths and key clicks,
-   echo, warmer and clearer, harsh S, smoother, loudness, and a limiter that keeps peaks under the top. */
-function vsDsp(){
+   echo, warmer and clearer, harsh S, the voice changer (voicefx.js, handed in as fxMake), smoother, loudness, and a limiter that keeps peaks under the top. */
+function vsDsp(fxMake){
 'use strict';
 const SR=48000,N=1024,HOP=256,NB=N/2+1,PI=Math.PI;
 const dB=x=>20*Math.log10(x>1e-10?x:1e-10),pw=x=>10*Math.log10(x>1e-20?x:1e-20),lin=d=>Math.pow(10,d/20),clamp=(x,a,b)=>x<a?a:x>b?b:x;
@@ -6513,6 +6643,9 @@ function resampler(from,to){if(from===to)return{run:x=>x,end:()=>new Float32Arra
    while(pos<max){const i=Math.floor(pos),fr=(pos-i)*PH,p=Math.floor(fr),a=fr-p,t0=p*2*T,t1=t0+2*T;let s=0;for(let k=0;k<2*T;k++)s+=B[i-T+1+k]*(tab[t0+k]*(1-a)+tab[t1+k]*a);out[n++]=s;pos+=ratio}
    const keep=Math.max(0,Math.floor(pos)-T);buf=B.slice(keep);pos-=keep;return out.subarray(0,n)};
  return{run:step,end:()=>step(new Float32Array(T+2))}}
+
+/* ----- the voice changer, when its code was handed in ----- */
+const FX=typeof fxMake==='function'?fxMake({SR,clamp,lin,bq,filt,makeFFT,resampler}):null;
 
 /* ----- RNNoise, the noise remover (a small neural network made by Xiph.Org, run from a wasm file) ----- */
 let RNN=null;
@@ -6579,13 +6712,18 @@ function analyze(wins,opt={}){
  return R}
 
 /* ====================== cleaning: the chain of fixes ======================
-   P: the sliders, each 0 to 100, plus what listening found (spk, the talking level; rt60; clipAt; print) and gainDb.
-   chain(P) gives {push(chs), flush(), end()}: push takes [mono] and gives back [mono] of the same length, flush gives the last piece. */
+   P: the sliders, each 0 to 100, plus what listening found (spk, the talking level; rt60; clipAt; print), gainDb, and fx: the voice changer's sliders.
+   chain(P) gives {push(chs), flush(), end()}: push takes [mono] and gives back [mono] of the same length, flush gives the last piece.
+   P.part cuts the chain in pieces, so the page can keep the slow first half while the voice changer is being tried out:
+   'clean' is the cleaning steps only and gives [sound, talking guess]; 'fx' takes those two and runs the voice changer and smoother;
+   'raw' is everything but loudness and the limiter; 'end' is only those two. */
 function chain(P){
  const mixed=P.mode==='mixed',ref=isFinite(P.spk)?P.spk:-24,S=k=>clamp(+P[k]||0,0,100)/100;
  const steps=[];let lat=0;const add=(fn,d=0)=>{steps.push(fn);lat+=d};
  if(P.part==='end')return endChain(P);
  if(mixed)return mixedChain(P,ref);
+ const only=P.part==='fx',clean=P.part==='clean';
+ if(!only){
  /* 1. clipping repair: draws a round top back where the sound was cut flat */
  if(P.clip&&P.clipAt>.2){const T=P.clipAt*.985,M=160;add(ahead(M,4,(B,V,a,b,out)=>{out.set(B.subarray(a,b));for(let i=a;i<b;i++){const s=B[i];if((s<0?-s:s)<T)continue;let j=i;const sg=s<0?-1:1;while(j<b+M-3&&B[j+1]*sg>=T)j++;const n=j-i+1;if(n>=2&&n<M&&i>=a){const p0=B[i-1],p1=B[j+1],m0=(B[i-1]-B[i-2])*(n+1),m1=(B[j+2]-B[j+1])*(n+1);for(let k=0;k<n&&i+k<b;k++){const t=(k+1)/(n+1),t2=t*t,t3=t2*t;let v=(2*t3-3*t2+1)*p0+(t3-2*t2+t)*m0+(-2*t3+3*t2)*p1+(t3-t2)*m1;if(v*sg<T)v=sg*T;if(v*sg>T*1.9)v=sg*T*1.9;out[i+k-a]=v}}i=j}}),M)}
  /* 2. rumble out, and desk bumps: a thud lower than any voice is spotted in a narrow low band, then the low end is held down while it lasts */
@@ -6630,17 +6768,21 @@ function chain(P){
  /* 8. harsh S: when the top band jumps out, only that band is turned down */
  if(S('ess')>.02){const s=S('ess'),bp=filt(bq('bp',6800,.9)),thr=lin(ref-8-16*s),maxRed=lin(-4-12*s),at=Math.exp(-1/(SR*.0008)),rl=Math.exp(-1/(SR*.03));let es=0,ef=0;
   add(x=>{const b=bp(x,new Float32Array(x.length));for(let i=0;i<x.length;i++){const a=b[i]<0?-b[i]:b[i],f=x[i]<0?-x[i]:x[i];es=a>es?at*es+(1-at)*a:rl*es+(1-rl)*a;ef=f>ef?at*ef+(1-at)*f:rl*ef+(1-rl)*f;if(es>thr&&es>.42*ef){let g=Math.pow(thr/es,.75);if(g<maxRed)g=maxRed;x[i]-=b[i]*(1-g)}}return x})}
- /* 9, 10, 11. smoother, loudness, and the limiter */
- const dyn=dynamics(P,ref,1);lat+=dyn.lat;
+ }
+ /* 9. the voice changer */
+ if(!clean&&FX&&P.fx){const f=FX.chain(P.fx,ref);if(f){add(f.run,f.lat);steps.fx=f}}
+ /* 10, 11, 12. smoother, loudness, and the limiter */
+ const dyn=clean?null:dynamics(P,ref,1);if(dyn)lat+=dyn.lat;
  let skip=lat,ended=false;
- const run=x=>{let v=null,y=x;for(const f of steps){const r=f(y,v);if(r&&r.x){y=r.x;v=r.v}else y=r}return dyn.run([y],v)[0]};
- return{lat,rnn:!!steps.hasRnn,
-  push(chs){let y=run(new Float32Array(chs[0]));if(skip>0){const d=Math.min(skip,y.length);y=y.subarray(d);skip-=d}return[y]},
-  flush(){if(ended)return[new Float32Array(0)];ended=true;let y=run(new Float32Array(lat));if(skip>0){y=y.subarray(Math.min(skip,y.length));skip=0}return[y]},
+ const run=(x,v0)=>{let v=v0||null,y=x;for(const f of steps){const r=f(y,v);if(r&&r.x){y=r.x;v=r.v}else y=r}return dyn?[dyn.run([y],v)[0]]:[y,v||new Float32Array(y.length)]};
+ const cut=o=>{if(skip>0){const d=Math.min(skip,o[0].length);o=o.map(c=>c.subarray(d));skip-=d}return o};
+ return{lat,rnn:!!steps.hasRnn,get short(){return steps.fx?steps.fx.short:0},
+  push(chs){return cut(run(new Float32Array(chs[0]),only&&chs[1]?new Float32Array(chs[1]):null))},
+  flush(){if(ended)return clean?[new Float32Array(0),new Float32Array(0)]:[new Float32Array(0)];ended=true;return cut(run(new Float32Array(lat),only?new Float32Array(lat):null))},
   end(){if(steps.voice)steps.voice.end()}}}
 
 /* The last steps, shared by a voice on its own (one channel) and a voice mixed with game sound (two channels, moved together) */
-function dynamics(P,ref,amount){const raw=P.part==='raw',sm=P.part==='end'?0:clamp(+P.smooth||0,0,100)/100*amount,gain=raw?1:lin(+P.gainDb||0),ceil=raw?1e9:lin(-1.5),LA=240;
+function dynamics(P,ref,amount){const raw=P.part==='raw'||P.part==='fx',sm=P.part==='end'?0:clamp(+P.smooth||0,0,100)/100*amount,gain=raw?1:lin(+P.gainDb||0),ceil=raw?1e9:lin(-1.5),LA=240;
  /* smoother, part one: a slow hand on the volume, so quiet and loud sentences end up closer. Part two: a compressor for the loud words */
  let lp=Math.pow(10,ref/10),far=lp,lg=0,env=0,cg=0,tick=0,lgain=1,det=0;const span=10*sm,ls=Math.exp(-1/(SR*1.1)),lf=Math.exp(-1/(SR*9)),lgs=Math.exp(-32/(SR*.9)),at=Math.exp(-1/(SR*.004)),rl=Math.exp(-1/(SR*.13)),thr=ref+9-9*sm,ratio=1.5+2.5*sm,knee=6,slope=1-1/ratio,ga=Math.exp(-1/(SR*.002)),makeup=.62*(7+9*sm)*slope,quiet=lin(ref-22);
  let bufs=null,rel=1,box=LA,rp=0,idx=0;const ring=new Float64Array(LA).fill(1),dq=[];
@@ -6663,8 +6805,9 @@ function mixedChain(P,ref){const S=k=>clamp(+P[k]||0,0,100)/100,w=S('warm')*.5,c
  return{lat:dyn.lat,rnn:false,push:chs=>cut(run(chs)),flush(){if(ended)return[new Float32Array(0),new Float32Array(0)];ended=true;const z=new Float32Array(dyn.lat);return cut(run([z,z.slice()]))},end(){}}}
 
 /* How loud a recording comes out of the chain, measured on a few pieces of it. This is how the loudness button knows how far to turn up */
-function loudOf(wins,P){const m=meter(),mixed=P.mode==='mixed';for(const w of wins){const ch=chain({...P,gainDb:0,part:'raw'}),chs=mixed?w:[w],N=chs[0].length,put=o=>mixed?m.add(o):m.add(o,2);for(let i=0;i<N;i+=24000)put(ch.push(chs.map(q=>q.subarray(i,Math.min(N,i+24000)))));put(ch.flush());ch.end()}return m.lufs()}
-return{SR,analyze,chain,meter,resampler,rnnInit,loudOf,get rnn(){return!!RNN}}}
+function loudOf(wins,P){const m=meter(),mixed=P.mode==='mixed',pre=P.part==='fx'; // pre: the pieces were cleaned before and come as [sound, talking guess]
+ for(const w of wins){const ch=chain({...P,gainDb:0,part:pre?'fx':'raw'}),chs=mixed||pre?w:[w],N=chs[0].length,put=o=>mixed?m.add(o):m.add([o[0]],2);for(let i=0;i<N;i+=24000)put(ch.push(chs.map(q=>q.subarray(i,Math.min(N,i+24000)))));put(ch.flush());ch.end()}return m.lufs()}
+return{SR,analyze,chain,meter,resampler,rnnInit,loudOf,fx:FX,get rnn(){return!!RNN}}}
 if(typeof module==='object')module.exports=vsDsp;
 
 /* ---------- the voice studio: drop in a recording or a video, hear what is wrong, fix it, save it ----------
@@ -6672,8 +6815,10 @@ if(typeof module==='object')module.exports=vsDsp;
    Files are read with Mediabunny (voice/mediabunny.js, loaded the first time it is needed), which opens big videos a piece at a time and finds every sound track.
    Noise is removed with RNNoise (voice/rnnoise.js). If either part can't load, the studio still works: the browser's own decoder opens the file, and a simpler noise remover takes over.
    The Claude copy has no voice/ folder: see vsLib.
-   Nothing leaves the device. What is kept (kv 'voice'): the creator type, the mic, and your own presets. */
-const VSD=vsDsp(),VSRAM=320*1048576,VSBUF=touch?260*1048576:900*1048576;
+   The voice changer (its sound code is voicefx.js) sits after the cleaning: Deeper, Kid, Robot, Monster, Walkie-talkie and so on, each a set of eight sliders.
+   Nothing leaves the device. What is kept (kv 'voice'): the creator type, the mic, your own presets and your own changed voices. */
+const VSD=vsDsp(vsFxMake),VSRAM=320*1048576,VSBUF=touch?260*1048576:900*1048576;
+const vsClamp=(v,a,b)=>v<a?a:v>b?b:v;
 const VSLIDE=[['noise','Less noise','Takes out hiss, hum and fans behind your voice.'],['echo','Less echo','Dries up a room that rings.'],['clear','Clearer','Lifts the part of a voice that makes words easy to hear.'],['warm','Warmer','Adds body to a thin voice.'],['loud','Louder','How loud your voice ends up.'],['smooth','Smoother','Brings loud and quiet moments closer together.'],['ess','Harsh S','Softens sharp S and T sounds.'],['mouth','Mouth clicks','Takes out little ticks and smacks.'],['breath','Breathing','Turns down breaths between words.'],['keys','Keyboard clicks','Ducks key and mouse clicks between words.'],['bumps','Desk bumps','Takes the thud out of knocks on the desk or mic.']],
  VSOFF=new Set(['noise','echo','ess','mouth','breath','keys','bumps']), // not used when the game is in the same track
  VTYPES=[['story','Storyteller','Warm and steady'],['gamer','Gamer','Clear over the game, calm when you shout'],['podcast','Podcaster','Even and natural'],['asmr','ASMR','Soft, keeps the small sounds'],['hype','Hype','Bright, loud and punchy']],
@@ -6694,12 +6839,32 @@ const VSLIDE=[['noise','Less noise','Takes out hiss, hum and fans behind your vo
   ['radio','Radio voice','Thick and very even',{noise:45,echo:20,clear:30,warm:45,smooth:90,ess:40,mouth:30,breath:40,keys:30,bumps:25}],
   ['light','Light touch','Barely changed, just tidier',{noise:20,echo:0,clear:8,warm:8,smooth:20,ess:10,mouth:10,breath:10,keys:10,bumps:10}],
   ['only','Only louder','Changes nothing but the loudness',{noise:0,echo:0,clear:0,warm:0,smooth:0,ess:0,mouth:0,breath:0,keys:0,bumps:0}]];
+/* ----- the voice changer: its sliders, and the ready-made voices (each is those sliders plus fine print the sound code reads, see voicefx.js) ----- */
+const VFXS=[['pitch','Pitch','Lower or higher, in half notes. 12 is a whole octave.',-12,12,.5],['size','Size','To the left a smaller person, to the right a bigger one.',-100,100,5],['robot','Robot','Swaps the tone of your voice for one flat buzzing note.',0,100,1],['whisper','Whisper','Takes the tone out, so only breath is left.',0,100,1],['growl','Growl','Rough and rumbling.',0,100,1],['wobble','Wobble','The voice swims up and down.',0,100,1],['radio','Radio','Thin and crunchy with static, like a small speaker.',0,100,1],['space','Room','Puts the voice in a hall or a cave.',0,100,1]],
+ VFXG=[['you',''],['person','A different voice'],['char','Characters'],['place','Places and gadgets']],
+ VFX=[['off','My own voice','No change','you',{}],
+  ['deep','Deeper','A little lower and bigger','person',{pitch:-3,size:22}],['vdeep','Very deep','A big, low voice','person',{pitch:-5.5,size:40}],['high','Higher','A little higher and lighter','person',{pitch:3,size:-22}],['vhigh','Very high','A light, high voice','person',{pitch:5.5,size:-38}],
+  ['kid','Kid','Small and high','person',{pitch:6,size:-55}],['giant','Giant','Huge, in a big room','person',{pitch:-5,size:75,space:12,x:{st:.6,sm:.4}}],['tiny','Tiny','A very small creature','person',{pitch:5,size:-90}],
+  ['old','Old and shaky','A little lower, with a tremble','person',{pitch:-1,size:8,wobble:55,whisper:12,x:{wr:6.5,wd:.5,wt:.35}}],['two','Two of you','Your voice doubled','person',{x:{l2:.3,l2m:.8}}],
+  ['robot','Robot','One flat buzzing note','char',{robot:100,x:{rf:105}}],['tin','Tin robot','Small, metal and crackly','char',{robot:75,radio:40,x:{rf:160,rh:300,rl:4500,rd:.3,rs:.1,rp:8}}],['machine','Evil machine','A buzzing, ringing voice','char',{radio:30,x:{ring:30,rm:1,rh:200,rl:6000,rd:.5,rs:0}}],
+  ['monster','Monster','Deep, big and growling','char',{pitch:-6,size:60,growl:55,x:{l2:-18,l2m:.35}}],['demon','Demon','Two deep voices at once, in a hall','char',{pitch:-4,size:35,growl:30,space:25,x:{l2:-16,l2m:.6,st:.7,sm:.5}}],['cavem','Cave monster','Very low, with a long ring','char',{pitch:-9,size:90,growl:30,space:55,x:{st:.85,sm:.5}}],
+  ['alien','Alien','High, with a fast warble','char',{pitch:4,size:-30,wobble:60,x:{wr:11,wd:1.5,ring:140,rm:.25}}],['ghost','Ghost','A whisper in a big empty room','char',{pitch:1,whisper:75,space:60,x:{st:.85,sm:.6}}],['whisper','Whisper','No tone, only breath','char',{whisper:100}],
+  ['chip','Chipmunk','Very high and very small','char',{pitch:9,size:-85}],['helium','Helium','Like after breathing in a balloon','char',{pitch:1.5,size:-80}],
+  ['walkie','Walkie-talkie','Thin and crunchy, with static','place',{radio:100,x:{rh:420,rl:2900,rd:.8,rs:.6}}],['oldradio','Old radio','Narrow, warm and crackly','place',{radio:100,wobble:10,x:{rh:300,rl:3600,rd:.35,rs:.5,rc:.7,rp:7,wr:.8,wd:.25}}],['phone','Phone call','A voice down the line','place',{radio:85,x:{rh:300,rl:3400,rd:.15,rs:.08}}],
+  ['mega','Megaphone','Loud, honky and harsh','place',{radio:100,space:18,x:{rh:550,rl:4200,rd:1,rs:.05,rp:9,et:.09,ef:.2,em:.5,sm:.25,st:.3}}],['helmet','Space helmet','Inside a helmet, over a radio','place',{radio:60,space:22,x:{rh:250,rl:5000,rd:.2,rs:.15,rp:8,st:.15,sm:.6}}],
+  ['cave','Cave','A long ring with an echo','place',{space:75,x:{st:.9,sm:.55,et:.33,ef:.4,em:.35}}],['hall','Big hall','A large room','place',{space:55,x:{st:.75,sm:.5}}],['stadium','Stadium announcer','Loud echoes that repeat','place',{space:50,x:{et:.22,ef:.45,em:.6,st:.6,sm:.3}}],['water','Underwater','Muffled and swimming','place',{wobble:45,space:20,x:{lpf:650,wr:3.2,wd:1.1,wt:.3}}]];
+/* a full set of the changer's sliders from any part of one. Numbers are kept inside their range; the fine print is copied, numbers only */
+const vsFxSet=q=>{const o={};for(const[k,,,a,b]of VFXS){const v=+(q&&q[k]);o[k]=isFinite(v)?Math.round(vsClamp(v,a,b)*2)/2:0}o.x={};if(q&&q.x&&typeof q.x==='object')for(const k in q.x)if(typeof q.x[k]==='number'&&isFinite(q.x[k])&&/^[a-z0-9]{1,4}$/.test(k))o.x[k]=q.x[k];return o};
+const vsFxFind=id=>{const b=VFX.find(v=>v[0]===id);if(b)return{id:b[0],name:b[1],about:b[2],set:b[4]};const o=VS.fxown.find(v=>v.id===id);return o?{id:o.id,name:o.name,about:'One of your own',set:o.set,own:true}:null};
+const vsFxBase=()=>vsFxSet(vsFxFind(VS.fxid)?.set),vsFxOn=()=>!VS.mixed&&!!VS.fx&&VSD.fx.on(VS.fx),vsFxMoved=()=>JSON.stringify(vsFxBase())!==JSON.stringify(vsFxSet(VS.fx));
+const vsFxName=()=>{const v=vsFxFind(VS.fxid);return VS.fxid==='off'&&vsFxOn()?'Your own mix':(v?v.name:'My own voice')+(v&&VS.fxid!=='off'&&vsFxMoved()?', changed':'')};
 const VS={file:null,src:null,track:0,mixed:false,guess:'',pick:'both',rep:null,wins:[],set:null,clip:false,yt:true,type:'',mic:'',own:[],preset:'auto',touched:false,
- pos:0,off:0,after:true,playing:false,busy:false,over:null,overAt:0,origLufs:null,job:null,done:null,note:'',err:'',lid:0,pid:0,loaded:false,rnn:null,gains:{}};
-const vsClamp=(v,a,b)=>v<a?a:v>b?b:v,vsTime=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s/60)%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s%60).padStart(2,'0')},vsLen=()=>{const v=+osGet('vslen',touch?12:20);return[8,12,20,30].includes(v)?v:20},vsStem=()=>(VS.file?.name||'voice').replace(/\.[^.]+$/,'').replace(/[^\w .()-]+/g,'').trim().slice(0,60)||'voice';
+ pos:0,off:0,after:true,playing:false,busy:false,over:null,overAt:0,origLufs:null,job:null,done:null,note:'',err:'',lid:0,pid:0,loaded:false,rnn:null,gains:{},
+ fx:null,fxid:'off',fxown:[],panel:'clean',cl:null,gcl:null};
+const vsTime=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s/60)%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s%60).padStart(2,'0')},vsLen=()=>{const v=+osGet('vslen',touch?12:20);return[8,12,20,30].includes(v)?v:20},vsStem=()=>(VS.file?.name||'voice').replace(/\.[^.]+$/,'').replace(/[^\w .()-]+/g,'').trim().slice(0,60)||'voice';
 const vsJoin=L=>{let n=0;for(const a of L)n+=a.length;const o=new Float32Array(n);n=0;for(const a of L){o.set(a,n);n+=a.length}return o};
-async function vsKeep(){await kv.put('voice',{type:VS.type,mic:VS.mic,yt:VS.yt,own:VS.own})}
-async function vsLoad(){if(VS.loaded)return;VS.loaded=true;const d=await kv.get('voice',null);if(d){VS.type=VTYPES.some(t=>t[0]===d.type)?d.type:'';VS.mic=VMICS.some(t=>t[0]===d.mic)?d.mic:'';VS.yt=d.yt!==false;VS.own=Array.isArray(d.own)?d.own.filter(p=>p&&p.id&&p.set).slice(0,40):[]}}
+async function vsKeep(){await kv.put('voice',{type:VS.type,mic:VS.mic,yt:VS.yt,own:VS.own,fxown:VS.fxown})}
+async function vsLoad(){if(VS.loaded)return;VS.loaded=true;const d=await kv.get('voice',null);if(d){VS.type=VTYPES.some(t=>t[0]===d.type)?d.type:'';VS.mic=VMICS.some(t=>t[0]===d.mic)?d.mic:'';VS.yt=d.yt!==false;VS.own=Array.isArray(d.own)?d.own.filter(p=>p&&p.id&&p.set).slice(0,40):[];VS.fxown=Array.isArray(d.fxown)?d.fxown.filter(p=>p&&p.id&&p.name&&p.set).slice(0,40).map(p=>({id:String(p.id),name:String(p.name).slice(0,24),set:vsFxSet(p.set)})):[]}}
 
 /* ----- the two parts that load when they are first needed ----- */
 /* On the website both parts sit beside the page, in voice/, so they also work with no internet. The Claude copy is one file: there the file reader comes
@@ -6713,7 +6878,7 @@ function vsOps(D){const C={};let n=0;const whole=(c,chs)=>{const N=chs[0].length
 const vsEng={lanes:[],local:null,bytes:undefined,
  async rn(){if(this.bytes!==undefined)return this.bytes;try{await vsLib('rnnoise');const s=atob(window.VS_RNNOISE),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);this.bytes=b}catch{this.bytes=null}return this.bytes},
  lane(i){return this.lanes[i]||=(async()=>{const bytes=await this.rn();let L=null;
-   try{const src='const run=('+vsOps+')(('+vsDsp+')());onmessage=async e=>{const{id,op,a}=e.data;try{postMessage({id,r:await run(op,a)})}catch(x){postMessage({id,err:String(x&&x.message||x)})}}',w=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'}))),wait={};let n=0;
+   try{const src='const vsFxMake='+vsFxMake+';const run=('+vsOps+')(('+vsDsp+')(vsFxMake));onmessage=async e=>{const{id,op,a}=e.data;try{postMessage({id,r:await run(op,a)})}catch(x){postMessage({id,err:String(x&&x.message||x)})}}',w=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'}))),wait={};let n=0;
     w.onmessage=e=>{const p=wait[e.data.id];delete wait[e.data.id];if(p)e.data.err?p[1](Error(e.data.err)):p[0](e.data.r)};
     L={call:(op,a)=>new Promise((ok,no)=>{wait[++n]=[ok,no];w.postMessage({id:n,op,a})})};
     await Promise.race([L.call('init',{bytes:null}),new Promise((_,no)=>{w.onerror=()=>no(Error('worker'));setTimeout(()=>no(Error('worker')),4000)})])}catch{L=null}
@@ -6747,7 +6912,7 @@ const vsMono=chs=>{if(chs.length<2||VS.pick==='l')return chs[0];if(VS.pick==='r'
 const vsIn=chs=>VS.mixed?(chs.length>1?chs:[chs[0],chs[0]]):[vsMono(chs)],vsOut=o=>o.length>1?o:[o[0],o[0]];
 
 async function vsOpen(file){if(!(file instanceof Blob))throw Error('Give voice.open a sound or video file.');if(VS.job)throw Error('Something is still being saved. Wait for it, or cancel it first.');
- vsPlay(false);await vsLoad();const my=++VS.lid;VS.pid++;Object.assign(VS,{err:'',note:'',done:null,rep:null,wins:[],over:null,origLufs:null,bufA:null,bufB:null,gains:{},off:0,pos:0,touched:false,preset:'auto',state:'open',file,track:0,pick:'both',mixed:false,guess:''});
+ vsPlay(false);await vsLoad();const my=++VS.lid;VS.pid++;Object.assign(VS,{err:'',note:'',done:null,rep:null,wins:[],over:null,origLufs:null,bufA:null,bufB:null,gains:{},off:0,pos:0,touched:false,preset:'auto',state:'open',file,track:0,pick:'both',mixed:false,guess:'',fx:vsFxSet(),fxid:'off',cl:null,gcl:null});
  try{VS.src?.input?.dispose()}catch{}VS.src=null;vsDraw();
  let src;try{src=await vsSource(file)}catch(e){if(my!==VS.lid)return;VS.file=null;VS.state='';VS.err=e.message;vsDraw();throw e}
  if(my!==VS.lid){try{src.input?.dispose()}catch{}return}VS.src=src;
@@ -6794,17 +6959,24 @@ function vsAuto(){const R=VS.rep,c=(v,a=0,b=100)=>Math.round(vsClamp(v,a,b)),S={
 /* the loudness to aim for: YouTube's -14, or what the Louder slider says, or null to leave it alone */
 const vsTarget=()=>VS.yt?-14:VS.set.loud>0?-26+VS.set.loud*.14:null;
 const vsPlain=()=>osGet('vsplain',0)==1;
-function vsParams(more){const R=VS.rep||{};return{mode:VS.mixed?'mixed':'voice',...VS.set,clip:VS.clip,plain:vsPlain(),spk:isFinite(R.spk)?R.spk:-24,rt60:R.rt60||.5,clipAt:R.clipAt||0,print:R.print||null,...more}}
+function vsParams(more){const R=VS.rep||{};return{mode:VS.mixed?'mixed':'voice',...VS.set,clip:VS.clip,fx:vsFxOn()?vsFxSet(VS.fx):null,plain:vsPlain(),spk:isFinite(R.spk)?R.spk:-24,rt60:R.rt60||.5,clipAt:R.clipAt||0,print:R.print||null,...more}}
 /* How far to turn up, measured on a few pieces of the recording put through the fixes. Kept until a slider changes */
-async function vsGain(n,lane){const tgt=vsTarget();if(tgt===null)return 0;const key=JSON.stringify([VS.set,VS.clip,VS.mixed,VS.pick,VS.track,n,vsPlain()]).replace(/"loud":\d+,?/,'');if(!(key in VS.gains)){for(const w of VS.wins)if(w.e===undefined){let e=0;for(let i=0;i<w.x.length;i+=5)e+=w.x[i]*w.x[i];w.e=e/w.x.length}
-  const pick=[...VS.wins].sort((a,b)=>b.e-a.e).slice(0,n).map(w=>{const L=Math.min(w.x.length,8*48000);return VS.mixed?vsIn(w.chs).map(c=>c.subarray(0,L)):w.x.subarray(0,L)});VS.gains={[key]:await vsEng.call('loud',{wins:pick,P:vsParams()},lane)}}
+/* What decides how the cleaning steps come out. The voice changer, Smoother and Louder come after them, so the slow first half is kept while those are tried out */
+const vsCleanKey=()=>JSON.stringify([VSLIDE.map(q=>q[0]).filter(k=>k!=='loud'&&k!=='smooth').map(k=>VS.set[k]),VS.clip,VS.pick,VS.track,vsPlain(),VS.lid]);
+async function vsGain(n,lane){const tgt=vsTarget();if(tgt===null)return 0;const key=JSON.stringify([VS.set,VS.clip,VS.mixed,VS.pick,VS.track,n,vsPlain(),vsFxOn()?VS.fx:0]).replace(/"loud":\d+,?/,'');if(!(key in VS.gains)){for(const w of VS.wins)if(w.e===undefined){let e=0;for(let i=0;i<w.x.length;i+=5)e+=w.x[i]*w.x[i];w.e=e/w.x.length}
+  const pick=[...VS.wins].sort((a,b)=>b.e-a.e).slice(0,n).map(w=>{const L=Math.min(w.x.length,8*48000);return VS.mixed?vsIn(w.chs).map(c=>c.subarray(0,L)):w.x.subarray(0,L)});let l;
+  if(VS.mixed)l=await vsEng.call('loud',{wins:pick,P:vsParams()},lane);
+  else{const ck=n+'|'+vsCleanKey(),Pc=vsParams({part:'clean',fx:null}),Pf=vsParams({part:'fx'});let c=VS.gcl?.k===ck?VS.gcl.c:null;if(!c){c=[];for(const w of pick)c.push(await vsEng.call('run',{P:Pc,chs:[w]},lane));VS.gcl={k:ck,c}}l=await vsEng.call('loud',{wins:c,P:Pf},lane)}
+  VS.gains={[key]:l}}
  const l=VS.gains[key];return l>-70?vsClamp(tgt-l,-30,45):0}
 
 /* ----- the piece you listen to: before and after ----- */
 async function vsPreview(){if(!VS.rep||VS.state!=='ready'||VS.job)return;VS.pid++;VS.busy=true;vsDock();if(VS.prev)return; // one at a time: the one that is running starts over when it sees a newer ask
  VS.prev=true;try{for(;;){const my=VS.pid,a=VS.pos,warm=Math.min(a,2),b=Math.min(vsDur(),a+vsLen()),ck=[a,b,VS.track,VS.lid].join();let inp,fin,gainDb;
    try{if(VS.cut?.ck!==ck){const chs=await vsRead(a-warm,b);if(my===VS.pid)VS.cut={ck,chs}}
-    if(my===VS.pid){inp=vsIn(VS.cut.chs);const[raw,g]=await Promise.all([vsEng.call('run',{P:vsParams({part:'raw'}),chs:inp}),vsGain(3,1)]);gainDb=g;if(my===VS.pid)fin=await vsEng.call('run',{P:{part:'end',gainDb},chs:raw})}}
+    if(my===VS.pid){inp=vsIn(VS.cut.chs);/* a voice on its own: the cleaning is kept until one of its sliders moves, and only the voice changer and what follows run again */
+     const half=async()=>{if(VS.mixed)return vsEng.call('run',{P:vsParams({part:'raw'}),chs:inp});const k=ck+'|'+vsCleanKey(),Pf=vsParams({part:'fx'});if(VS.cl?.k!==k)VS.cl={k,c:await vsEng.call('run',{P:vsParams({part:'clean',fx:null}),chs:inp})};return vsEng.call('run',{P:Pf,chs:VS.cl.c})};
+     const[raw,g]=await Promise.all([half(),vsGain(3,1)]);gainDb=g;if(my===VS.pid)fin=await vsEng.call('run',{P:{part:'end',gainDb},chs:raw})}}
    catch(e){if(my===VS.pid){VS.busy=false;VS.err='The preview could not be made: '+(e.message||e);vsDock();return}}
    if(my!==VS.pid){if(VS.rep&&VS.state==='ready'&&!VS.job)continue;return}
    const w=Math.round(warm*48000),ac=vsAC(),mk=chs=>{const n=chs[0].length-w,B=ac.createBuffer(chs.length,Math.max(1,n),48000);chs.forEach((c,i)=>B.getChannelData(i).set(c.subarray(w)));return B};
@@ -6822,7 +6994,7 @@ function vsWavHead(n){const b=new DataView(new ArrayBuffer(44)),w=(o,s)=>{for(le
 const vsInter=o=>{const n=o[0].length,d=new Float32Array(n*2);for(let i=0;i<n;i++){d[2*i]=o[0][i];d[2*i+1]=o[1][i]}return d};
 /* kind: 'wav' (best quality), 'small' (a smaller sound file), 'video' (the fixed voice back in the video, picture untouched), 'library' */
 async function vsSave(kind,by){if(!VS.rep||VS.state!=='ready')throw Error('Open a recording first, with voice.open.');if(VS.job)throw Error('Something is still being saved. Wait for it, or cancel it first.');
- const s=VS.src,MB=s.MB||(kind==='wav'||kind==='library'?null:await vsLib('mediabunny').then(()=>window.Mediabunny).catch(()=>null)),dur=vsDur(),stem=vsStem();
+ const s=VS.src,MB=s.MB||(kind==='wav'||kind==='library'?null:await vsLib('mediabunny').then(()=>window.Mediabunny).catch(()=>null)),dur=vsDur(),stem=vsStem(),tag=vsFxOn()?' changed voice':' fixed voice';
  if(kind==='video'&&(s.kind!=='mb'||!s.video))throw Error(s.video?'This browser can\'t put the voice back into a video. Save the fixed voice and add it in your video editor.':'This is not a video. Save the fixed voice instead.');
  if(kind==='small'&&!MB)throw Error('A smaller file can\'t be made here. Save the fixed voice as WAV.');
  if(kind==='wav'&&dur>6*3600)throw Error('That is too long for one WAV file. Save a smaller file instead.');
@@ -6834,14 +7006,14 @@ async function vsSave(kind,by){if(!VS.rep||VS.state!=='ready')throw Error('Open 
    const tryF=async(f,L)=>{if(vc&&!f.getSupportedVideoCodecs().includes(vc)||s.tracks.some((t,i)=>i!==VS.track&&!f.getSupportedAudioCodecs().includes(t.codec)))return null;const ok=L.filter(c=>f.getSupportedAudioCodecs().includes(c));return ok.length?await MB.getFirstEncodableAudioCodec(ok,{numberOfChannels:2,sampleRate:48000,bitrate:192000}):null};
    const order=isWebm?[[new MB.WebMOutputFormat,['opus','vorbis']],[new MB.MkvOutputFormat,['opus','pcm-s16']]]:isMp4?[[new MB.Mp4OutputFormat,['aac']],[new MB.MovOutputFormat,['aac','pcm-s16']],[new MB.MkvOutputFormat,['aac','opus','pcm-s16']]]:isMov?[[new MB.MovOutputFormat,['aac','pcm-s16']],[new MB.MkvOutputFormat,['aac','opus','pcm-s16']]]:[[new MB.MkvOutputFormat,['aac','opus','pcm-s16']]];
    for(const[f,L]of order){codec=await tryF(f,L);if(codec){format=f;break}}if(!format)throw Error('howto');ext=format.fileExtension;mime=format.mimeType;
-   if(by==='person'&&window.showSaveFilePicker&&!window.claude)try{const h=await showSaveFilePicker({suggestedName:stem+' fixed voice'+ext,types:[{description:'Video',accept:{[mime]:[ext]}}]});writable=await h.createWritable();target=new MB.StreamTarget(writable,{chunked:true});job.name=h.name}catch(e){if(e.name==='AbortError'){VS.job=null;vsSaveDraw();vsDock();return{saved:false}}}
+   if(by==='person'&&window.showSaveFilePicker&&!window.claude)try{const h=await showSaveFilePicker({suggestedName:stem+tag+ext,types:[{description:'Video',accept:{[mime]:[ext]}}]});writable=await h.createWritable();target=new MB.StreamTarget(writable,{chunked:true});job.name=h.name}catch(e){if(e.name==='AbortError'){VS.job=null;vsSaveDraw();vsDock();return{saved:false}}}
    if(!target){if(VS.file.size>VSBUF)throw Error('howto');target=new MB.BufferTarget}}
   job.note='Working out the loudness';vsSaveBar();const gainDb=await vsGain(6,0),P=vsParams({gainDb}),m=VSD.meter();chain=await vsEng.call('open',{P});
   const feed=async chs=>vsOut(await vsEng.call('push',{id:chain.id,chs:vsIn(chs)})),tail=async()=>{const id=chain.id;chain=null;return vsOut(await vsEng.call('flush',{id}))},stop=()=>job.stop;let n=0,blob=null,name='';job.note='Fixing your voice';
-  if(kind==='wav'||kind==='library'){const parts=[],keep=o=>{m.add(o);parts.push(new Blob([vsPcm(o)]));n+=o[0].length};/* each piece goes to the browser as a Blob right away, so a long recording does not sit in memory */await vsRead(0,dur,async(chs,end)=>{keep(await feed(chs));job.p=end/dur;vsSaveBar()},stop);keep(await tail());blob=new Blob([vsWavHead(n),...parts],{type:'audio/wav'});name=stem+' fixed voice.wav'}
+  if(kind==='wav'||kind==='library'){const parts=[],keep=o=>{m.add(o);parts.push(new Blob([vsPcm(o)]));n+=o[0].length};/* each piece goes to the browser as a Blob right away, so a long recording does not sit in memory */await vsRead(0,dur,async(chs,end)=>{keep(await feed(chs));job.p=end/dur;vsSaveBar()},stop);keep(await tail());blob=new Blob([vsWavHead(n),...parts],{type:'audio/wav'});name=stem+tag+'.wav'}
   else if(kind==='small'){const L=[[new MB.Mp4OutputFormat,'aac','.m4a'],[new MB.OggOutputFormat,'opus','.ogg'],[new MB.WebMOutputFormat,'opus','.webm']];let f=null;for(const q of L)if(await MB.canEncodeAudio(q[1],{numberOfChannels:2,sampleRate:48000,bitrate:192000})){f=q;break}if(!f)throw Error('This browser can\'t make a smaller sound file. Save the fixed voice as WAV.');
    const out=new MB.Output({format:f[0],target:new MB.BufferTarget}),src=new MB.AudioSampleSource({codec:f[1],bitrate:192000});out.addAudioTrack(src);await out.start();const put=async o=>{if(!o[0].length)return;m.add(o);const smp=new MB.AudioSample({data:vsInter(o),format:'f32',numberOfChannels:2,sampleRate:48000,timestamp:n/48000});n+=o[0].length;await src.add(smp);smp.close()};
-   try{await vsRead(0,dur,async(chs,end)=>{await put(await feed(chs));job.p=end/dur;vsSaveBar()},stop);await put(await tail());await out.finalize()}catch(e){try{await out.cancel()}catch{}throw e}blob=new Blob([out.target.buffer],{type:f[0].mimeType});name=stem+' fixed voice'+f[2]}
+   try{await vsRead(0,dur,async(chs,end)=>{await put(await feed(chs));job.p=end/dur;vsSaveBar()},stop);await put(await tail());await out.finalize()}catch(e){try{await out.cancel()}catch{}throw e}blob=new Blob([out.target.buffer],{type:f[0].mimeType});name=stem+tag+f[2]}
   else{/* the video: the picture and every other sound track are copied piece by piece, never re-made (if one can't be copied, nothing is written). Only the picked track is new.
      Two copy jobs, so the new track keeps its place between the tracks before it and after it. They run in step with the voice, so nothing piles up in memory */
    const tr=vsTrack(),firsts=await Promise.all([s.video,...s.tracks.map(t=>t.t)].map(t=>t.getFirstTimestamp().catch(()=>0))),S=firsts[0]<0?Math.min(...firsts):Math.max(0,Math.min(...firsts));
@@ -6856,10 +7028,10 @@ async function vsSave(kind,by){if(!VS.rep||VS.state!=='ready')throw Error('Open 
     const put=async o=>{if(o[0].length){m.add(o);const smp=new MB.AudioSample({data:vsInter(o),format:'f32',numberOfChannels:2,sampleRate:48000,timestamp:base+n/48000});n+=o[0].length;await src.add(smp);smp.close()}await Promise.all(convs.map(c=>c.execute({until:base+n/48000})))};
     await vsRead(from,dur,async(chs,end)=>{await put(await feed(chs));job.p=end/dur;vsSaveBar()},stop);await put(await tail());src.close();await Promise.all(convs.map(c=>c.execute()));if(job.stop)throw Error('stop');await output.finalize()}
    catch(e){try{await output.cancel()}catch{}if(job.stop)throw Error('stop');throw e}
-   job.cancel=null;if(target instanceof MB.BufferTarget){blob=new Blob([target.buffer],{type:mime});name=stem+' fixed voice'+ext}else name=job.name}
+   job.cancel=null;if(target instanceof MB.BufferTarget){blob=new Blob([target.buffer],{type:mime});name=stem+tag+ext}else name=job.name}
   if(job.stop)throw Error('stop');job.note='Saving';job.p=1;vsSaveBar();
-  if(kind==='library'){await libAdd('sounds',{name:stem+' fixed voice',file:name,type:'audio/wav',blob})}else if(blob)await give(name,blob);
-  VS.done={kind,name,lufs:m.lufs(),peak:m.peak,was:VS.origLufs??VS.rep.lufs,secs:(performance.now()-job.t)/1000,size:blob?blob.size:0,codec};VS.job=null;vsSaveDraw();vsDock();return{saved:true,...VS.done}}
+  if(kind==='library'){await libAdd('sounds',{name:stem+tag,file:name,type:'audio/wav',blob})}else if(blob)await give(name,blob);
+  VS.done={kind,name,voice:vsFxOn()?vsFxName():'',lufs:m.lufs(),peak:m.peak,was:VS.origLufs??VS.rep.lufs,secs:(performance.now()-job.t)/1000,size:blob?blob.size:0,codec};VS.job=null;vsSaveDraw();vsDock();return{saved:true,...VS.done}}
  catch(e){if(chain)vsEng.call('close',{id:chain.id}).catch(()=>{});try{await writable?.abort?.()}catch{}VS.job=null;const msg=e===0?'this page is not allowed to save files':e?.message||String(e);
   if(msg==='stop'){VS.note='Stopped. Nothing was saved.';vsSaveDraw();vsDock();return{saved:false}}
   if(kind==='video'){VS.note='howto';vsSaveDraw();vsDock();throw Error(msg==='howto'?'This video is too big to put back together here. Save the fixed voice and follow the steps on screen.':'The video could not be put back together ('+msg+'). Save the fixed voice and follow the steps on screen.')}
@@ -6880,15 +7052,26 @@ function vsDraw(){const w=SPACES.voice;if(!w||!w.built)return;const y=w.body.scr
    ${VS.state==='open'||VS.state==='listen'?`<div class="vsbusy" role="status"><i></i><i></i><i></i><i></i><i></i><span>${VS.state==='open'?'Opening it':'Listening to your voice'}</span></div>`:''}
    ${VS.err&&!ready?`<p class="hint bad" role="alert">${esc(VS.err)}</p>`:''}
    ${ready?`<div class="vswavebox"><canvas id="vswave" aria-label="Your whole recording. Tap to pick the piece you listen to."></canvas></div><div class="vsline"><span id="vswhere"></span><span>${vsTime(vsDur())}</span></div>
-   <div class="vsdock" id="vsdock"></div>`:''}</section>
+   <div class="vsdock" id="vsdock"></div>
+   <div class="oseg vspanel" id="vspanel" role="group" aria-label="What to work on"></div>`:''}</section>
   ${ready?`<section class="card" id="vsreport"></section><section class="card" id="vssave"></section>`:''}
   </div>${ready?`<div class="vsside">
-  <section class="card"><h2>What kind of creator are you?</h2><div class="vschips">${VTYPES.map(([id,n,t])=>`<button data-cmd="voice.type" data-a="${vsA({type:id})}" aria-pressed="${VS.type===id}" title="${esc(t)}">${n}</button>`).join('')}</div>
+${VS.panel==='change'?`<section class="card" id="vsfx"></section><section class="card" id="vsfxsl"></section>`:`  <section class="card"><h2>What kind of creator are you?</h2><div class="vschips">${VTYPES.map(([id,n,t])=>`<button data-cmd="voice.type" data-a="${vsA({type:id})}" aria-pressed="${VS.type===id}" title="${esc(t)}">${n}</button>`).join('')}</div>
    <h2>What mic is it?</h2><div class="vschips">${VMICS.map(([id,n])=>`<button data-cmd="voice.mic" data-a="${vsA({mic:id||'none'})}" aria-pressed="${VS.mic===id}">${n}</button>`).join('')}</div><p class="hint">Both are remembered for next time.</p></section>
   <section class="card"><h2>Presets</h2><div class="vschips pre">${VPRE.map(([id,n,t])=>`<button data-cmd="voice.preset" data-a="${vsA({preset:id})}" aria-pressed="${VS.preset===id}" title="${esc(t)}">${n}</button>`).join('')}${VS.own.map(p=>`<button data-cmd="voice.preset" data-a="${vsA({preset:p.id})}" aria-pressed="${VS.preset===p.id}" class="own">${esc(p.name)}</button>`).join('')}</div>
    <div class="vsown"><input type="text" class="line" id="vsname" maxlength="24" placeholder="Name your own preset" aria-label="Name for your own preset"><button data-cmd="voice.preset.save">Save mine</button>${VS.own.some(p=>p.id===VS.preset)?'<button data-cmd="voice.preset.remove">Delete it</button>':''}</div></section>
-  <section class="card" id="vssliders"></section></div>`:''}</div></div>`;
- w.body.classList.toggle('vsfit',ready);w.body.scrollTop=y;if(ready){vsSliders();vsReportDraw();vsSaveDraw();vsDock();vsWaveSize()}}
+  <section class="card" id="vssliders"></section>`}</div>`:''}</div></div>`;
+ w.body.classList.toggle('vsfit',ready);w.body.scrollTop=y;if(ready){vsSliders();vsFxDraw();vsReportDraw();vsSaveDraw();vsDock();vsWaveSize()}}
+/* the voice changer: the two buttons that pick what the side shows, the voices, and its sliders */
+function vsFxDraw(){const pn=$('vspanel');if(pn)pn.innerHTML=`<button data-cmd="voice.panel" data-a='{"panel":"clean"}' aria-pressed="${VS.panel!=='change'}">Clean up</button><button data-cmd="voice.panel" data-a='{"panel":"change"}' aria-pressed="${VS.panel==='change'}" class="${vsFxOn()?'lit':''}">Voice changer${vsFxOn()?'<small>'+esc(vsFxName())+'</small>':''}</button>`;
+ const el=$('vsfx'),sl=$('vsfxsl');if(!el||!sl)return;const off=VS.mixed,on=vsFxOn(),own=VS.fxown.some(p=>p.id===VS.fxid);
+ el.innerHTML=`<header><h2>Voice changer</h2><button data-cmd="voice.change" data-a='{"voice":"off"}' ${on?'':'disabled'}>Turn off</button></header>${off?'<p class="hint">The voice changer is not used while the game is in the same track. It would change the game sound too.</p>':''}
+  ${VFXG.map(([g,n])=>`${n?`<h3 class="vsgh">${n}</h3>`:''}<div class="vschips pre">${VFX.filter(v=>v[3]===g).map(([id,nm,t])=>`<button data-cmd="voice.change" data-a="${vsA({voice:id})}" aria-pressed="${VS.fxid===id&&(id!=='off'||!on)}" title="${esc(t)}" ${off?'disabled':''}>${nm}</button>`).join('')}</div>`).join('')}
+  ${VS.fxown.length?`<h3 class="vsgh">Your own</h3><div class="vschips pre">${VS.fxown.map(p=>`<button data-cmd="voice.change" data-a="${vsA({voice:p.id})}" aria-pressed="${VS.fxid===p.id}" class="own" ${off?'disabled':''}>${esc(p.name)}</button>`).join('')}</div>`:''}
+  <div class="vsown"><input type="text" class="line" id="vsfxname" maxlength="24" placeholder="Name your own voice" aria-label="Name for your own voice"><button data-cmd="voice.change.save">Save mine</button>${own?'<button data-cmd="voice.change.remove">Delete it</button>':''}</div>
+  <p class="hint">These bend your own voice. None of them copies a real person. Press After to hear it.</p>`;
+ const base=vsFxBase(),fmt=(k,v)=>(VFXS.find(q=>q[0]===k)[3]<0&&v>0?'+':'')+v;
+ sl.innerHTML=`<header><h2>Fine tune</h2><button data-cmd="voice.change.reset" ${vsFxMoved()?'':'disabled'}>Reset</button></header>${VFXS.map(([k,n,t,a,b,st])=>{const v=VS.fx[k];return`<div class="vsrow${off?' off':''}"><label for="vs-fx-${k}">${n}<small>${t}</small></label><output id="vso-fx-${k}">${fmt(k,v)}</output><button class="vsrr" data-cmd="voice.change.reset" data-a="${vsA({key:k})}" title="Reset ${n}" aria-label="Reset ${n}" ${v===base[k]?'disabled':''}>&#8634;</button><input type="range" id="vs-fx-${k}" min="${a}" max="${b}" step="${st}" value="${v}" style="--f:${(v-a)/(b-a)*100}%" ${off?'disabled':''} data-cmd="voice.change.set" data-a="${vsA({key:k})}"></div>`}).join('')}`}
 function vsSliders(){const el=$('vssliders');if(!el)return;const tgt=vsTarget();
  el.innerHTML=`<header><h2>Sliders</h2><button data-cmd="voice.reset">Reset all</button></header>${VSLIDE.map(([k,n,t])=>{const off=VS.mixed&&VSOFF.has(k),v=k==='loud'&&VS.yt?86:VS.set[k];return`<div class="vsrow${off?' off':''}"><label for="vs-${k}">${n}<small>${off?'Not used while the game is in the same track.':k==='loud'?(VS.yt?'Held at YouTube loudness. Move it to set your own.':tgt===null?'Left as it was recorded.':'Aims for '+tgt.toFixed(0)+' LUFS. YouTube plays at -14.'):t}</small></label><output id="vso-${k}">${v}</output><button class="vsrr" data-cmd="voice.reset" data-a="${vsA({key:k})}" title="Reset ${n}" aria-label="Reset ${n}">&#8634;</button><input type="range" id="vs-${k}" min="0" max="100" value="${v}" style="--f:${v}%" ${off?'disabled':''} data-cmd="voice.set" data-a="${vsA({key:k})}"></div>`}).join('')}
  <div class="osrow sw${VS.mixed?' off':''}"><input type="checkbox" id="vs-clip" ${VS.clip?'checked':''} ${VS.mixed?'disabled':''} data-cmd="voice.set" data-a='{"key":"clip"}'><label for="vs-clip">Repair clipping<small>Draws a round top back on spots that were recorded too loud.</small></label></div>`}
@@ -6896,7 +7079,7 @@ function vsReportDraw(){const el=$('vsreport');if(!el)return;const F=vsFinds(),L
  el.innerHTML=`<header><h2>What I heard</h2><button data-cmd="voice.listen">Listen again</button></header><ul class="vsfinds">${F.map((f,i)=>`<li class="${L[f.lv]}" style="--i:${i}"><i aria-hidden="true"></i><div><strong>${esc(f.title)}</strong><span>${esc(f.text)}</span></div><em>${W[f.lv]}</em></li>`).join('')}</ul><p class="hint">${VS.pick==='l'||VS.pick==='r'?'Your voice is only on the '+(VS.pick==='l'?'left':'right')+' side of this track, so I use that side. ':''}${VS.rnn===false&&!vsPlain()?(window.claude?'The Claude copy uses the simple noise remover. The website has the best one. ':'The best noise remover could not load here, so a simpler one is used. '):''}I listened to ${Math.round(R.secs)} seconds spread over the recording, then set the sliders. This is plain measuring, not AI.</p>`}
 function vsSaveDraw(){const el=$('vssave');if(!el)return;const s=VS.src,j=VS.job,d=VS.done,canVid=s.kind==='mb'&&s.video,short=vsDur()<=330;
  el.innerHTML=`<h2>Save it</h2>${j?`<div class="vsprog" role="status"><div><i id="vsbar" style="width:${Math.round(j.p*100)}%"></i></div><span id="vsbart">${esc(j.note)} ${Math.round(j.p*100)}%</span><button data-cmd="voice.cancel">Cancel</button></div>`:`<div class="vssaves">${canVid?'<button class="go" data-cmd="voice.save" data-a=\'{"as":"video"}\'><strong>Put it back in my video</strong><small>The picture is copied, not re-made, so it looks exactly the same</small></button>':''}<button class="${canVid?'':'go'}" data-cmd="voice.save" data-a='{"as":"wav"}'><strong>Save the fixed voice</strong><small>A WAV sound file, best quality</small></button><button data-cmd="voice.save" data-a='{"as":"small"}'><strong>Save a smaller file</strong><small>Good for sending or for long recordings</small></button>${short?'<button data-cmd="voice.save" data-a=\'{"as":"library"}\'><strong>Keep it in my library</strong><small>For other tools in this app</small></button>':''}</div>`}
- ${d?`<p class="vsdone" role="status"><strong>${d.kind==='library'?'It is in your library.':'Saved'+(d.name?' as '+esc(d.name):'')+'.'}</strong> Loudness went from ${d.was.toFixed(0)} to ${d.lufs.toFixed(1)} LUFS${VS.yt?' (YouTube plays at -14)':''}, and the highest peak is ${d.peak.toFixed(1)} dB, so nothing clips. It took ${d.secs<90?Math.round(d.secs)+' seconds':Math.round(d.secs/60)+' minutes'}.${d.kind==='video'&&d.codec==='pcm-s16'?' The new voice track is uncompressed, which every editor opens.':''}</p>`:''}
+ ${d?`<p class="vsdone" role="status"><strong>${d.kind==='library'?'It is in your library.':'Saved'+(d.name?' as '+esc(d.name):'')+'.'}</strong>${d.voice?' Voice: '+esc(d.voice)+'.':''} Loudness went from ${d.was.toFixed(0)} to ${d.lufs.toFixed(1)} LUFS${VS.yt?' (YouTube plays at -14)':''}, and the highest peak is ${d.peak.toFixed(1)} dB, so nothing clips. It took ${d.secs<90?Math.round(d.secs)+' seconds':Math.round(d.secs/60)+' minutes'}.${d.kind==='video'&&d.codec==='pcm-s16'?' The new voice track is uncompressed, which every editor opens.':''}</p>`:''}
  ${VS.note==='howto'?`<div class="vshow"><strong>This video has to be put together in your editor</strong><p>It is too big for the browser to rebuild, or this browser can't write it. It takes one minute by hand:</p>${VSHOW}</div>`:(s.video&&!canVid?`<details class="vshow"><summary>How to put the fixed voice into your video</summary><p>This browser can't rebuild a video, so it takes one minute by hand. A new Chrome or Edge on a computer does it for you.</p>${VSHOW}</details>`:'')+(VS.note?`<p class="hint bad" role="status">${esc(VS.note)}</p>`:'')}
  ${VS.mixed||s.tracks.length===1&&s.video?`<details class="vshow"><summary>How to record your mic on its own track</summary><p>These steps are for OBS. Then the voice studio can clean your voice fully and never touch the game sound.</p><ol><li>In OBS open <b>Settings</b>, then <b>Output</b>. Set <b>Output Mode</b> to <b>Advanced</b>.</li><li>On the <b>Recording</b> tab, tick <b>Audio Track</b> 1, 2 and 3. Pick <b>MKV</b> as the recording format, because it keeps all the tracks even if OBS crashes.</li><li>Back in the main window, click the gear in the <b>Audio Mixer</b> and open <b>Advanced Audio Properties</b>.</li><li>For <b>Mic/Aux</b> tick tracks 1 and 2. For <b>Desktop Audio</b> tick tracks 1 and 3.</li><li>Now track 1 has everything, track 2 is only your mic and track 3 is only the game. Drop the recording in here and pick track 2.</li></ol></details>`:''}`;if(VS.note==='howto')el.querySelector('.vshow')?.scrollIntoView({block:'nearest',behavior:document.body.classList.contains('hubstill')?'auto':'smooth'})}
 function vsSaveBar(){const j=VS.job,b=$('vsbar'),t=$('vsbart');if(!j||!b)return;b.style.width=Math.round(j.p*100)+'%';t.textContent=j.note+' '+Math.round(j.p*100)+'%'}
@@ -6912,18 +7095,18 @@ function vsWave(){const c=$('vswave');if(!c||!VS.src)return;const x=c.getContext
 function vsWaveDrag(e){const c=e.target;if(c.id!=='vswave'||VS.job)return;const at=ev=>{const r=c.getBoundingClientRect();return vsClamp((ev.clientX-r.left)/r.width*vsDur()-vsLen()/2,0,Math.max(0,vsDur()-vsLen()))};e.preventDefault();try{c.setPointerCapture(e.pointerId)}catch{}VS.pos=at(e);vsWave();
  const mv=ev=>{VS.pos=at(ev);vsWave()},up=ev=>{c.removeEventListener('pointermove',mv);c.removeEventListener('pointerup',up);c.removeEventListener('pointercancel',up);run.by='person';try{run('voice.seek',{at:at(ev)})}finally{run.by=''}};c.addEventListener('pointermove',mv);c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up)}
 function vsBuild(w){w.bar.innerHTML=canFull()?'<button data-cmd="app.fullscreen" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 17 17" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M1.500 6V1.500H6M11 1.500h4.500V6M15.500 11v4.500H11M6 15.500H1.500V11"/></svg></button>':'';
- w.el.addEventListener('pointerdown',vsWaveDrag);w.el.addEventListener('input',e=>{const t=e.target;if(t.type==='range'&&t.id.startsWith('vs-')){const o=$('vso-'+t.id.slice(3));if(o)o.textContent=t.value;t.style.setProperty('--f',t.value+'%')}});
+ w.el.addEventListener('pointerdown',vsWaveDrag);w.el.addEventListener('input',e=>{const t=e.target;if(t.type==='range'&&t.id.startsWith('vs-')){const o=$('vso-'+t.id.slice(3));if(o)o.textContent=(+t.min<0&&+t.value>0?'+':'')+t.value;t.style.setProperty('--f',(t.value-t.min)/(t.max-t.min)*100+'%')}});
  w.el.addEventListener('dragover',e=>{e.preventDefault();w.el.classList.add('vsover')});w.el.addEventListener('dragleave',e=>{if(!w.el.contains(e.relatedTarget))w.el.classList.remove('vsover')});
  w.el.addEventListener('drop',e=>{e.preventDefault();w.el.classList.remove('vsover');const f=e.dataTransfer?.files?.[0];if(f){run.by='person';try{const r=run('voice.open',{file:f});r?.catch?.(cmdFail)}catch(x){cmdFail(x)}finally{run.by=''}}});
  addEventListener('resize',()=>{if(!w.el.hidden)vsWaveSize()});
  addEventListener('keydown',e=>{if(w.el.hidden||e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)&&e.target.type!=='range'||document.querySelector('dialog[open]')||VS.state!=='ready')return;if(e.code==='Space'){e.preventDefault();if(e.target.tagName==='BUTTON')e.target.blur();run.by='person';try{run('voice.play')}catch{}run.by=''}else if(e.key==='b'||e.key==='B'){run.by='person';try{run('voice.compare')}catch{}run.by=''}});
  return vsLoad()}
-function vsStatus(){const s=VS.src;return{open:!!VS.file,...(VS.file?{file:VS.file.name,state:VS.state,video:!!s?.video,seconds:s?+vsDur().toFixed(1):0,tracks:(s?.tracks||[]).map(t=>({track:t.n,name:t.name,stereo:t.ch>1,canOpen:t.ok})),track:VS.track+1,mixed:VS.mixed,type:VS.type,mic:VS.mic||'none',preset:VS.preset,youtube:VS.yt,sliders:VS.set?{...VS.set,clip:VS.clip}:null,listeningTo:[+VS.pos.toFixed(1),+(VS.pos+vsLen()).toFixed(1)],playing:VS.playing,hearing:VS.after?'after':'before',saving:VS.job?{as:VS.job.kind,done:+VS.job.p.toFixed(2)}:null,lastSave:VS.done}:{})}}
+function vsStatus(){const s=VS.src;return{open:!!VS.file,...(VS.file?{file:VS.file.name,state:VS.state,video:!!s?.video,seconds:s?+vsDur().toFixed(1):0,tracks:(s?.tracks||[]).map(t=>({track:t.n,name:t.name,stereo:t.ch>1,canOpen:t.ok})),track:VS.track+1,mixed:VS.mixed,type:VS.type,mic:VS.mic||'none',preset:VS.preset,youtube:VS.yt,sliders:VS.set?{...VS.set,clip:VS.clip}:null,changer:VS.fx?{voice:VS.fxid,name:vsFxName(),on:vsFxOn(),...Object.fromEntries(VFXS.map(q=>[q[0],VS.fx[q[0]]]))}:null,panel:VS.panel,listeningTo:[+VS.pos.toFixed(1),+(VS.pos+vsLen()).toFixed(1)],playing:VS.playing,hearing:VS.after?'after':'before',saving:VS.job?{as:VS.job.kind,done:+VS.job.p.toFixed(2)}:null,lastSave:VS.done}:{})}}
 const vsNeed=()=>{if(!VS.file||VS.state!=='ready')throw Error(VS.file?'Wait until it has finished listening.':'Open a recording first, with voice.open.')},vsChanged=()=>{VS.gains={};vsSliders();vsPreview()};
 
 /* ----- commands: every button on the screen ----- */
 cmd('voice.open','Opens a recording or a video in the voice studio, listens to it and sets the sliders. file: a File or Blob. It gives back the status when listening is done.',async({file})=>{await openTool('voice');return vsOpen(file)},'file');
-cmd('voice.close','Closes the recording that is open. Nothing is saved or deleted on the device.',()=>{if(VS.job)throw Error('Something is still being saved. Cancel it first.');vsPlay(false);VS.lid++;VS.pid++;try{VS.src?.input?.dispose()}catch{}Object.assign(VS,{file:null,src:null,rep:null,wins:[],over:null,bufA:null,bufB:null,state:'',err:'',note:'',done:null,cut:null});vsDraw();return{open:false}});
+cmd('voice.close','Closes the recording that is open. Nothing is saved or deleted on the device.',()=>{if(VS.job)throw Error('Something is still being saved. Cancel it first.');vsPlay(false);VS.lid++;VS.pid++;try{VS.src?.input?.dispose()}catch{}Object.assign(VS,{file:null,src:null,rep:null,wins:[],over:null,bufA:null,bufB:null,state:'',err:'',note:'',done:null,cut:null,cl:null,gcl:null,fx:null,fxid:'off'});vsDraw();return{open:false}});
 cmd('voice.status','Says what is open in the voice studio: the file, its tracks, the sliders, what is playing and what was saved.',()=>vsStatus());
 cmd('voice.report','What listening found, in plain words, with the numbers behind it.',()=>{vsNeed();const R=VS.rep;return{found:vsFinds().map(f=>({what:f.title,howMuch:['fine','a little','some','a lot'][f.lv],about:f.text})),numbers:{loudnessLUFS:+(VS.origLufs??R.lufs).toFixed(1),peakDb:+R.peak.toFixed(1),noiseUnderVoiceDb:+(R.snr||0).toFixed(1),echoSeconds:+(R.rt60||0).toFixed(2),clipsPerMinute:+(R.clips||0).toFixed(1),clicksPerMinute:+(R.keys||0).toFixed(1),thudsPerMinute:+(R.bumps||0).toFixed(1),humHz:R.hum||0}}});
 cmd('voice.listen','Listens to the recording again and sets the sliders from what it hears.',async()=>{if(!VS.file||!VS.src)throw Error('Open a recording first, with voice.open.');if(VS.job)throw Error('Something is still being saved.');VS.touched=false;vsPlay(false);await vsListen();return vsStatus()});
@@ -6941,13 +7124,25 @@ cmd('voice.preset','Uses a preset. preset: its id or name, from voice.presets.',
 cmd('voice.preset.save','Saves the sliders as they are now as your own preset. name: what to call it.',async({name})=>{vsNeed();const n=String(name||$('vsname')?.value||'').trim().slice(0,24);if(!n)throw Error('Type a name for your preset first.');if(VS.own.length>=40)throw Error('40 presets of your own is the most.');const old=VS.own.find(p=>p.name.toLowerCase()===n.toLowerCase()),p=old||{id:'my'+uid(),name:n};p.set={...VS.set};p.yt=VS.yt;if(!old)VS.own.push(p);VS.preset=p.id;await vsKeep();vsDraw();osSay('Saved '+n+'. It is with the presets now.');return{id:p.id,name:p.name}},'name');
 cmd('voice.preset.rename','Renames one of your own presets. preset: its id or name. name: the new name.',async({preset,name})=>{await vsLoad();const q=String(preset||VS.preset).toLowerCase(),p=VS.own.find(p=>p.id===(preset||VS.preset)||p.name.toLowerCase()===q),n=String(name||'').trim().slice(0,24);if(!p)throw Error('That is not one of your own presets.');if(!n)throw Error('Give a name.');p.name=n;await vsKeep();vsDraw();return{id:p.id,name:n}},'preset, name');
 let vsAsk='';cmd('voice.preset.remove','Deletes one of your own presets. preset: its id or name, or the one that is picked.',async({preset,sure},{by})=>{await vsLoad();const q=String(preset||VS.preset).toLowerCase(),p=VS.own.find(p=>p.id===(preset||VS.preset)||p.name.toLowerCase()===q);if(!p)throw Error('That is not one of your own presets.');if(by==='person'?vsAsk!==p.id:!sure){if(by!=='person')throw Error('This deletes the preset. Add sure: true to do it.');vsAsk=p.id;osSay('Press Delete it again to delete '+p.name+'.');setTimeout(()=>vsAsk='',4000);return{sure:false}}vsAsk='';VS.own=VS.own.filter(q=>q!==p);if(VS.preset===p.id)VS.preset='';await vsKeep();vsDraw();return{left:VS.own.length}},'preset, sure');
+/* the voice changer's buttons */
+const vsFxNeed=()=>{vsNeed();if(VS.mixed)throw Error('The voice changer is not used while the game is in the same track as your voice.')},vsFxOut=()=>({voice:VS.fxid,name:vsFxName(),on:vsFxOn(),changed:vsFxMoved(),...Object.fromEntries(VFXS.map(q=>[q[0],VS.fx[q[0]]]))}),vsFxPick=v=>{const q=String(v??'').toLowerCase().trim();if(!q||q==='none'||q==='off'||q==='my own voice')return vsFxFind('off');const b=VFX.find(p=>p[0]===q||p[1].toLowerCase()===q),o=VS.fxown.find(p=>p.id===v||p.name.toLowerCase()===q);return b?vsFxFind(b[0]):o?vsFxFind(o.id):null};
+const vsFxAfter=()=>{vsFxDraw();vsPreview()};
+cmd('voice.panel','Picks what the side of the voice studio shows. panel: "clean" (creator type, mic, presets and the cleaning sliders) or "change" (the voice changer).',({panel})=>{const p=oneOf(panel||'clean',[['clean','Clean up'],['change','Voice changer']],'panel');VS.panel=p;if(VS.file){vsDraw();if(VS.state==='ready'&&matchMedia('(max-width:900px)').matches)document.querySelector('.vsside')?.scrollIntoView({block:'start',behavior:document.body.classList.contains('hubstill')?'auto':'smooth'})}return{panel:p}},'panel');
+cmd('voice.change.voices','Lists the voices of the voice changer: the built-in ones and your own.',async()=>{await vsLoad();return[...VFX.map(([id,name,about,group])=>({id,name,about,group:(VFXG.find(g=>g[0]===group)||[])[1]||'Off'})),...VS.fxown.map(p=>({id:p.id,name:p.name,yours:true}))]});
+cmd('voice.change','Changes how your voice sounds. voice: an id or name from voice.change.voices, such as deep, kid, robot, monster, walkie or cave. "off" gives your own voice back. It changes the sound you hear and what gets saved; it never copies a real person.',({voice})=>{vsFxNeed();const v=vsFxPick(voice);if(!v)throw Error('There is no voice called '+voice+'. Run voice.change.voices to see them.');VS.fx=vsFxSet(v.set);VS.fxid=v.id;VS.after=true;vsFxAfter();vsDock();return vsFxOut()},'voice');
+cmd('voice.change.get','Reads the voice changer: the voice that is picked and its sliders: '+VFXS.map(q=>q[0]+' ('+q[3]+' to '+q[4]+')').join(', ')+'.',()=>{vsNeed();return vsFxOut()});
+cmd('voice.change.set','Moves one slider of the voice changer. key: '+VFXS.map(q=>q[0]).join(', ')+'. value: pitch is -12 to 12 half notes, size is -100 (smaller) to 100 (bigger), the others are 0 to 100.',({key,value})=>{vsFxNeed();const q=VFXS.find(q=>q[0]===key);if(!q)throw Error('The sliders of the voice changer are: '+VFXS.map(q=>q[0]).join(', ')+'.');const v=+value;if(!isFinite(v)||value===''||value===null)throw Error('value is a number from '+q[3]+' to '+q[4]+'.');VS.fx[key]=Math.round(vsClamp(v,q[3],q[4])*2)/2;vsFxAfter();return{[key]:VS.fx[key],voice:VS.fxid,changed:vsFxMoved()}},'key, value');
+cmd('voice.change.reset','Puts one slider of the voice changer back to what the picked voice uses, with key, or all of them with no key.',({key})=>{vsFxNeed();const base=vsFxBase();if(key){if(!VFXS.some(q=>q[0]===key))throw Error('There is no slider called '+key+' in the voice changer.');VS.fx[key]=base[key]}else VS.fx=base;vsFxAfter();return vsFxOut()},'key');
+cmd('voice.change.save','Saves the voice changer as it is now as your own voice. name: what to call it.',async({name})=>{vsNeed();const n=String(name||$('vsfxname')?.value||'').trim().slice(0,24);if(!n)throw Error('Type a name for your voice first.');if(VFX.some(v=>v[1].toLowerCase()===n.toLowerCase()))throw Error('There is already a voice called '+n+'. Pick another name.');const old=VS.fxown.find(p=>p.name.toLowerCase()===n.toLowerCase());if(!old&&VS.fxown.length>=40)throw Error('40 voices of your own is the most.');const p=old||{id:'fx'+uid(),name:n};p.set=vsFxSet(VS.fx);if(!old)VS.fxown.push(p);VS.fxid=p.id;await vsKeep();vsFxDraw();osSay('Saved '+n+'. It is with the voices now.');return{id:p.id,name:p.name}},'name');
+cmd('voice.change.rename','Renames one of your own voices. voice: its id or name. name: the new name.',async({voice,name})=>{await vsLoad();const q=String(voice||VS.fxid).toLowerCase(),p=VS.fxown.find(p=>p.id===(voice||VS.fxid)||p.name.toLowerCase()===q),n=String(name||'').trim().slice(0,24);if(!p)throw Error('That is not one of your own voices.');if(!n)throw Error('Give a name.');if(VFX.some(v=>v[1].toLowerCase()===n.toLowerCase())||VS.fxown.some(o=>o!==p&&o.name.toLowerCase()===n.toLowerCase()))throw Error('There is already a voice called '+n+'.');p.name=n;await vsKeep();vsFxDraw();return{id:p.id,name:n}},'voice, name');
+let vsFxAsk='';cmd('voice.change.remove','Deletes one of your own voices. voice: its id or name, or the one that is picked. The sound stays as it is until you pick another voice.',async({voice,sure},{by})=>{await vsLoad();const q=String(voice||VS.fxid).toLowerCase(),p=VS.fxown.find(p=>p.id===(voice||VS.fxid)||p.name.toLowerCase()===q);if(!p)throw Error('That is not one of your own voices.');if(by==='person'?vsFxAsk!==p.id:!sure){if(by!=='person')throw Error('This deletes the voice. Add sure: true to do it.');vsFxAsk=p.id;osSay('Press Delete it again to delete '+p.name+'.');setTimeout(()=>vsFxAsk='',4000);return{sure:false}}vsFxAsk='';VS.fxown=VS.fxown.filter(q=>q!==p);if(VS.fxid===p.id)VS.fxid='off';await vsKeep();vsFxDraw();return{left:VS.fxown.length}},'voice, sure');
 cmd('voice.play','Plays or pauses the piece you are listening to. on: true or false, or leave it out to switch.',({on})=>{vsNeed();if(!VS.bufB)throw Error('The sound is still being made ready. Try again in a moment.');return{playing:vsPlay(on)}},'on');
 cmd('voice.compare','Switches between the recording as it was and with the fixes. after: true or false, or leave it out to switch.',({after})=>{vsNeed();vsCompare(after);return{hearing:VS.after?'after':'before'}},'after');
 cmd('voice.seek','Moves the piece you listen to. at: where it starts, in seconds.',({at})=>{vsNeed();const v=+at;if(!isFinite(v))throw Error('at is a number of seconds.');VS.pos=vsClamp(v,0,Math.max(0,vsDur()-vsLen()));VS.off=0;vsWave();vsPreview();return{from:+VS.pos.toFixed(1),to:+(VS.pos+vsLen()).toFixed(1)}},'at');
 cmd('voice.youtube','Sets the voice to YouTube loudness, -14 LUFS, with peaks kept under the top. on: true or false, or leave it out to switch.',({on})=>{vsNeed();VS.yt=on===undefined?!VS.yt:!!on;vsSliders();vsDock();vsPreview();return{youtube:VS.yt,aimsFor:vsTarget()}},'on');
 cmd('voice.save','Fixes the whole recording and saves it. as: "wav" (best quality), "small" (a smaller sound file), "video" (the fixed voice back in the video, with the picture copied untouched) or "library". It gives back a promise that ends when the file is saved.',({as},{by})=>vsSave(oneOf(as||'wav',[['wav','WAV'],['small','Small'],['video','Video'],['library','Library']],'as'),by),'as');
 cmd('voice.cancel','Stops the save that is running.',()=>{const j=VS.job;if(!j)return{stopped:false};j.stop=true;j.note='Stopping';try{j.cancel?.()}catch{}vsSaveBar();return{stopped:true}});
-tool({id:'voice',set:'creator',name:'Voice studio',about:'Clean up your voice: less noise and echo, clearer, YouTube loudness.',ready:true,space:{title:'Voice studio',build:vsBuild,show(){vsDraw()}}});
+tool({id:'voice',set:'creator',name:'Voice studio',about:'Clean up your voice and change it: less noise, YouTube loudness, robot, monster and more.',ready:true,space:{title:'Voice studio',build:vsBuild,show(){vsDraw()}}});
 pref({id:'voice.piece',group:'voice',groupName:'Voice studio',label:'How long a piece you listen to',note:'A shorter piece updates faster after you move a slider. Phones start at 12 seconds.',kind:'pick',opts:[['8','8 seconds'],['12','12 seconds'],['20','20 seconds'],['30','30 seconds']],def:()=>touch?'12':'20',get:()=>String(vsLen()),set:v=>{osPut('vslen',+v);VS.cut=null;if(VS.state==='ready'){VS.pos=vsClamp(VS.pos,0,Math.max(0,vsDur()-vsLen()));vsWave();vsPreview()}},reset:()=>{osDel('vslen');VS.cut=null;if(VS.state==='ready')vsPreview()},changed:()=>osGet('vslen',null)!==null});
 pref({id:'voice.noise',group:'voice',groupName:'Voice studio',label:'Noise remover',note:'Best uses RNNoise, a small open-source noise remover that learned what voices sound like, so it also catches noise that comes and goes. It runs on this device and sends nothing anywhere. Simple uses plain maths only: good on steady hiss and fans, weaker on everything else.',kind:'pick',opts:[['best','Best'],['simple','Simple']],def:'best',get:()=>vsPlain()?'simple':'best',set:v=>{v==='simple'?osPut('vsplain',1):osDel('vsplain');VS.gains={};vsReportDraw();if(VS.state==='ready')vsPreview()},reset:()=>{osDel('vsplain');VS.gains={};vsReportDraw();if(VS.state==='ready')vsPreview()},changed:()=>vsPlain()});
 
@@ -7208,8 +7403,8 @@ pref({id:'projects.versions',group:'thumbs',label:'Keep older versions',note:'Ke
 var PAST;const pastSig=v=>JSON.stringify(v,(k,x)=>typeof Blob!=='undefined'&&x instanceof Blob?'blob:'+x.size+':'+x.type:x),pastCopy=v=>{try{return structuredClone(v)}catch{return JSON.parse(JSON.stringify(v))}};
 const vsFileKey=()=>VS.file?[VS.file.name,VS.file.size,VS.track].join('|'):'';
 PAST={
- voice:{name:'Voice studio',rx:/^voice\./,spaces:['voice'],get:()=>VS.file&&VS.rep&&VS.state==='ready'&&VS.set?{f:vsFileKey(),set:{...VS.set},clip:!!VS.clip,yt:!!VS.yt,mixed:!!VS.mixed,preset:VS.preset||'',touched:!!VS.touched}:null,part:v=>v.f,
-  set:v=>{vsPlay(false);VS.set={...v.set};VS.clip=v.clip;VS.yt=v.yt;VS.mixed=v.mixed;VS.preset=v.preset;VS.touched=v.touched;vsDraw();vsChanged()},after:vsRemember},
+ voice:{name:'Voice studio',rx:/^voice\./,spaces:['voice'],get:()=>VS.file&&VS.rep&&VS.state==='ready'&&VS.set?{f:vsFileKey(),set:{...VS.set},clip:!!VS.clip,yt:!!VS.yt,mixed:!!VS.mixed,preset:VS.preset||'',touched:!!VS.touched,fx:vsFxSet(VS.fx),fxid:VS.fxid||'off',fxon:vsFxOn()}:null,part:v=>v.f,
+  set:v=>{vsPlay(false);VS.set={...v.set};VS.clip=v.clip;VS.yt=v.yt;VS.mixed=v.mixed;VS.preset=v.preset;VS.touched=v.touched;VS.fx=vsFxSet(v.fx);VS.fxid=v.fxid||'off';vsDraw();vsChanged()},after:vsRemember},
  brand:{name:'Brand kit',rx:/^brand\./,spaces:['brand'],get:()=>BRANDS?{list:BRANDS.list,on:BRANDS.on||'',fresh:!!BRANDS.fresh}:null,set:async v=>{BRANDS={list:v.list,on:v.on,...(v.fresh?{fresh:true}:{})};if(v.fresh){await kv.del('brands');brandCols();brandShow()}else await brandPut()}},
  cast:{name:'Cast list',rx:/^cast\./,spaces:['cast'],get:()=>CASTL,set:async v=>{CASTL=v;await castPut()}},
  versions:{name:'Three versions and YouTube preview',rx:/^(versions|preview)\./,spaces:['versions','preview'],get:()=>TUBE,set:async v=>{TUBE=v;await tubePut()}},
@@ -7231,9 +7426,9 @@ cmd('tool.history','Says how many steps can be undone and redone in a tool. tool
 addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey||e.code!=='KeyZ'&&e.code!=='KeyY'||document.querySelector('dialog[open]'))return;const id=pastOfSpace();if(!id)return;const t=e.target;if(/^(text|search|number|url|email)$/.test(t.type)||t.tagName==='TEXTAREA'||t.isContentEditable)return;e.preventDefault();const redo_=e.code==='KeyY'||e.shiftKey;run.by='person';try{run(redo_?'tool.redo':'tool.undo',{tool:id}).catch(cmdFail)}finally{run.by=''}});
 /* The sliders of each recording are remembered, so opening the same recording again brings them back */
 let vsMem=null,vsMemT=0,vsMemFor='';const vsMemLoad=async()=>vsMem||=(await kv.get('voicepast',{}))||{};
-function vsRemember(v){if(!v?.f||!v.touched&&v.f!==vsMemFor)return;clearTimeout(vsMemT);vsMemT=setTimeout(async()=>{const M=await vsMemLoad();if(v.touched){vsMemFor=v.f;M[v.f]={t:Date.now(),set:v.set,clip:v.clip,yt:v.yt,mixed:v.mixed,preset:v.preset}}else delete M[v.f];const k=Object.keys(M).sort((a,b)=>M[b].t-M[a].t);for(const q of k.slice(30))delete M[q];try{await kv.put('voicepast',M)}catch{}},500)}
-async function vsRecall(){const f=vsFileKey();if(!f||VS.state!=='ready'||!VS.set||osGet('voicekeep',true)===false)return;const M=await vsMemLoad(),m=M[f];if(!m||f!==vsFileKey())return;pastNote('voice');vsMemFor=f;VS.set={...VS.set,...m.set};VS.clip=!!m.clip;VS.yt=!!m.yt;VS.mixed=!!m.mixed;VS.preset=m.preset||'';VS.touched=true;vsDraw();vsChanged();PAST.voice.t=0;pastNote('voice');osSay('Your sliders for this recording are back. Undo gives you what listening chose.')}
-pref({id:'voice.remember',group:'voice',label:'Remember each recording',note:'Open the same recording again and its sliders come back the way you left them.',kind:'on',def:true,get:()=>osGet('voicekeep',true)!==false,set:v=>osPut('voicekeep',!!v)});
+function vsRemember(v){const mine=v&&(v.touched||v.fxon);if(!v?.f||!mine&&v.f!==vsMemFor)return;clearTimeout(vsMemT);vsMemT=setTimeout(async()=>{const M=await vsMemLoad();if(mine){vsMemFor=v.f;M[v.f]={t:Date.now(),set:v.set,clip:v.clip,yt:v.yt,mixed:v.mixed,preset:v.preset,touched:v.touched,...(v.fxon?{fx:v.fx,fxid:v.fxid}:{})}}else delete M[v.f];const k=Object.keys(M).sort((a,b)=>M[b].t-M[a].t);for(const q of k.slice(30))delete M[q];try{await kv.put('voicepast',M)}catch{}},500)}
+async function vsRecall(){const f=vsFileKey();if(!f||VS.state!=='ready'||!VS.set||osGet('voicekeep',true)===false)return;const M=await vsMemLoad(),m=M[f];if(!m||f!==vsFileKey())return;pastNote('voice');vsMemFor=f;VS.mixed=!!m.mixed;if(m.touched!==false){VS.set={...VS.set,...m.set};VS.clip=!!m.clip;VS.yt=!!m.yt;VS.preset=m.preset||'';VS.touched=true}if(m.fx&&!VS.mixed){VS.fx=vsFxSet(m.fx);VS.fxid=vsFxFind(m.fxid)?m.fxid:'off'}vsDraw();vsChanged();PAST.voice.t=0;pastNote('voice');osSay((m.fx?m.touched!==false?'Your sliders and your changed voice':'Your changed voice':'Your sliders')+' for this recording '+(m.fx&&m.touched===false?'is':'are')+' back. Undo gives you what listening chose.')}
+pref({id:'voice.remember',group:'voice',label:'Remember each recording',note:'Open the same recording again and its sliders and its changed voice come back the way you left them.',kind:'on',def:true,get:()=>osGet('voicekeep',true)!==false,set:v=>osPut('voicekeep',!!v)});
 
 /* ---------- projects: one window to open, copy, delete and start them, from the start screen too, without opening the last one first ---------- */
 const BOOT={id:'',rec:null},allProjects=async()=>{try{return(await DB.all('projects')).sort((a,b)=>b.t-a.t)}catch{return[]}};
