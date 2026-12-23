@@ -1,0 +1,8 @@
+The files in this folder are in the public domain (CC0 1.0): https://creativecommons.org/publicdomain/zero/1.0/
+You can use them in any video or project, also ones that earn money, without giving credit.
+
+fx/    from SFX Kit 1.0.0 by Wyzowl, https://github.com/wyzowl/sfx-kit (npm package @fastmotion/sfx 0.7.0), converted to MP3.
+inst/  from VSCO 2: Community Edition by Versilian Studios (Sam Gossner), https://github.com/sgossner/VSCO-2-CE
+       (npm packages @minicut/music-samples-1 and -2 1.0.0), single notes cut, evened out and converted to MP3.
+
+None of these files are Minecraft's own sounds.

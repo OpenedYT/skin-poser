@@ -24,6 +24,9 @@ You are responsible for how you use it and for the pictures you make. That inclu
 - The Minecraft font is Mojang's. It is not in this repository. The app loads the game's own letter picture when it is used, from [minecraft-assets](https://github.com/InventivetalentDev/minecraft-assets).
 - Voice studio, reading and writing video and sound files: [Mediabunny](https://github.com/Vanilagy/mediabunny) 1.66.8 by Vanilagy and contributors, Mozilla Public License 2.0. It is `voice/mediabunny.js`, the published file with one comment added and its last line removed.
 - Voice studio, noise removal: [RNNoise](https://github.com/xiph/rnnoise) by Jean-Marc Valin, Xiph.Org and Mozilla, BSD 3-Clause license. The compiled file in `voice/rnnoise.js` comes from [@sapphi-red/web-noise-suppressor](https://github.com/sapphi-red/web-noise-suppressor) 0.4.2 (MIT license), built with [shiguredo/rnnoise-wasm](https://github.com/shiguredo/rnnoise-wasm) (Apache License 2.0). The full license texts are in `voice/LICENSES.txt`.
+- Sound board, recorded sounds (`sounds/fx`): from the [SFX Kit](https://github.com/wyzowl/sfx-kit) by Wyzowl, CC0 1.0 (public domain). Shortened, evened out and saved as MP3.
+- Music, the piano, strings, horn and trombone notes (`sounds/inst`): from [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) by Versilian Studios, CC0 1.0 (public domain). Shortened, evened out and saved as MP3. Details are in `sounds/LICENSES.txt`.
+- All other sounds and all the music are worked out by this app's own code. None of the sounds are Minecraft's.
 - Looking up a skin by player name uses [playerdb.co](https://playerdb.co) and the [GeyserMC](https://geysermc.org) API. Only the name you type is sent.
 
 ## Requests from rights holders
