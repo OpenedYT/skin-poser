@@ -10,7 +10,7 @@ Made by Opened: [youtube.com/@OpenedYT](https://www.youtube.com/@OpenedYT)
 2. **Pose** it. Grab any body part on the picture and drag it, or pick a ready-made pose.
 3. Pick a place in **Scene**, or **Build** one.
 4. Add words, effects or a whole layout in **Extras**.
-5. **Export** it. **Learn** has lessons and a check for your thumbnail.
+5. **Export** it. The **School** on the start screen teaches you how to make better ones.
 
 ## What is in it
 
@@ -19,7 +19,7 @@ Made by Opened: [youtube.com/@OpenedYT](https://www.youtube.com/@OpenedYT)
 - **Scene:** 20 rooms, 36 worlds and 26 kinds of weather. Four of the worlds have a mountain in the distance: a snowy peak at sunrise, misty mountains, a far volcano and a mountain across a lake. Realism dials: 24 things, from leaves and water to rain, fire and skin, each with its own 5 steps from normal Minecraft to fully realistic, and one master dial that moves them all.
 - **Extras:** thirteen thumbnail layouts (three put big 3D words partly behind a mountain), text with 38 styles and 68 fonts (the normal Minecraft one too), words that stand in the world in 3D or always face you, shapes, stickers, 24 effects, and a game screen with the game's own hearts, hotbar, chat, titles and boss bars. Fill the hotbar with what you want.
 - **Export:** pictures up to 8192 px with a file size limit, see-through backgrounds, and short videos.
-- **Learn:** ten hands-on lessons and a check that looks at your picture.
+- **School:** its own place on the start screen, with 18 lessons and 12 challenges. A lesson shows two pictures and tells you why one reads better, then you make your own, then it sets yours beside the example, measures both (size of the face, where things are, light, colors, readable words) and gives tips. It can not judge taste. Practice pictures are kept apart, so your own projects are never touched. Check my thumbnail gives tips for any project or picture file.
 - **Your own stuff:** load a whole addon (.mcaddon, .mcpack or .zip) and use its blocks, items, mobs, particles, skins and builds. Add single pictures, Blockbench models and fonts, or draw a block in the app. Texture packs work too.
 - Reset one number, one section, one tab or everything. Projects save themselves.
 - **Start screen:** a world you fly around. Every set of tools is an island, every tool is a shop with a lit sign, and your own character stands there. Tap an island to fly to it, turn to look around, and open a tool to walk in through its door. Tools that are not built yet are building sites. There are six worlds with the same layout, so every tool keeps its spot: a neon city, a medieval town, a Nether fortress, an underwater city, a snowy village and an End station. Settings change the world, time of day, weather, lights and more. A simple menu with the same tools is one tap away, for slow phones or when you are in a hurry. The house button in the top left brings the start screen back.
