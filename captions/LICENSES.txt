@@ -1,0 +1,17 @@
+The files in this folder turn speech into captions on your own device. They are other people's work, used under their licenses.
+
+Transformers.js 4.3.2, by Hugging Face. Apache License 2.0.
+  https://github.com/huggingface/transformers.js
+  This one is not in this folder. Your browser loads it when you make captions, from
+  https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js
+
+ort-wasm-simd-threaded.asyncify.mjs and ort-wasm-simd-threaded.asyncify.wasm
+  ONNX Runtime Web 1.31.0-dev.20260914, by Microsoft. MIT License.
+  https://github.com/microsoft/onnxruntime
+
+The speech models are not in this folder. Your browser downloads the one you pick, once, from huggingface.co:
+  Whisper tiny, base and small, by OpenAI (MIT License), as prepared for browsers by the ONNX community
+  (onnx-community/whisper-tiny_timestamped, whisper-base_timestamped, whisper-small_timestamped and their .en versions).
+
+Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0
+MIT License: https://opensource.org/license/mit
