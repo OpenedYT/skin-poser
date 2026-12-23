@@ -39,6 +39,7 @@ Made by Opened: [youtube.com/@OpenedYT](https://www.youtube.com/@OpenedYT)
 - **Quick wheel:** right-click the picture or hold Z (hold a finger on it on a phone) for a ring of shortcuts. In Creative mode and Free fly, do it on a character with an empty hand to pose, change, resize or move them without leaving. Move picks them up: look where they should stand and click.
 - **Change and hide:** the Change button beside a character swaps them for any mob, block, item or player in the same spot. Any body part can be hidden, on mobs too.
 - **Game screen pieces:** move and resize the hotbar, chat and the rest one by one, or all at once. They sit where Bedrock or Java puts them.
+- **Easy on phones:** phones draw the light version and ask before turning realism up. If a project ever makes the page close, it opens in safe mode next time, and you can open, copy or delete projects from the start screen.
 - **Going back:** each project keeps older versions to return to. The Voice studio, Brand kit, Cast list, Three versions and YouTube preview have undo and redo too, and the Voice studio remembers the sliders of each recording.
 - **Works without internet** after your first visit. Places, blocks and mobs you never used before need internet once.
 - **Commands:** every button has a command behind it. In the browser console, `OpenedStudios.run('help')` lists them all.
