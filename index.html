@@ -380,7 +380,7 @@ body:not(.hubworld) #hubw,body:not(.hubworld) #hubin{display:none}
 #ostoast{position:fixed;inset:auto auto calc(18px + env(safe-area-inset-bottom,0px)) 50%;transform:translateX(-50%);margin:0;border:0;background:#0b181cf5;color:#e8f6f2;padding:10px 16px;max-width:min(92vw,560px);width:max-content;box-shadow:inset 0 0 0 1px #6ff0e0,0 6px 24px #000a;font-size:15px;z-index:70;pointer-events:none}
 .oseg{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 12px}.oseg button{flex:1 1 auto;min-height:40px}
 .osrow{display:flex;align-items:center;gap:10px;margin:10px 0;min-height:40px}.osrow input{flex:none}
-body.home #gate{display:none}#gateback{margin:4px auto 10px;display:block}#setdlg h2+p{margin-top:0}#setbody h2{margin:20px 0 4px;outline:0}.setrow{display:grid;grid-template-columns:minmax(0,1fr) auto 36px;align-items:center;gap:6px 10px;min-height:46px;padding:4px 0}.setrow.tall{grid-template-columns:minmax(0,1fr) 36px}.setrow .oseg{grid-column:1/-1;margin:0}.setrow small{display:block;color:var(--dim);font-size:13px;line-height:1.3;margin-top:2px}.setrow input[type=checkbox]{width:26px;height:26px;accent-color:var(--hot)}.setrow input[type=range]{width:min(40vw,190px)}.setrr{visibility:hidden;width:36px;min-height:36px;padding:0;font-size:19px}.setrr.on{visibility:visible}#setmore{margin-top:8px}
+body.home #gate{display:none}#gateback{margin:4px auto 10px;display:block}#setdlg h2+p{margin-top:0}#setbody h2{margin:20px 0 4px;outline:0}.setrow{display:grid;grid-template-columns:minmax(0,1fr) auto 36px;align-items:center;gap:6px 10px;min-height:46px;padding:4px 0}.setrow.tall{grid-template-columns:minmax(0,1fr) 36px}.setrow .oseg{grid-column:1/-1;margin:0}.setrow small{display:block;color:var(--dim);font-size:13px;line-height:1.3;margin-top:2px}.setrow input[type=checkbox]{width:26px;height:26px;accent-color:var(--hot)}.setrow input[type=range]{width:min(40vw,190px)}.setrr{visibility:hidden;width:36px;min-height:36px;padding:0;font-size:19px}.setrr.on{visibility:visible}#setmore{margin-top:8px}#speedtxt{white-space:pre-wrap;overflow-wrap:anywhere;font:12.5px/1.45 ui-monospace,Menlo,Consolas,monospace;background:#0006;border-radius:8px;padding:10px;max-height:46vh;overflow:auto;user-select:text;-webkit-user-select:text;margin:8px 0}
 /* nothing on screen is text to select, so a long press never brings up the phone's highlight or pop-up menu. Text boxes still select and paste */
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}input,textarea,[contenteditable],#terms,.sel{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}img,canvas{-webkit-user-drag:none}
 #libgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;margin:12px 0;max-height:min(52vh,460px);overflow:auto;padding:2px}
@@ -555,9 +555,10 @@ button.link{background:none;padding:0;min-height:0;color:var(--hot);text-decorat
 </div>
 <div id="hubw"><div id="hubisles"></div><div id="hubshops"></div></div>
 </div>
+<dialog id="speeddlg" class="wide"><h2>Speed report</h2><p class="hint">What this device is, how the app draws on it, and what made the page close before. If something is slow or closes, copy this and send it to whoever helps you.</p><pre id="speedtxt" tabindex="0"></pre><p id="speedmsg" role="status" class="hint"></p><div class="acts"><button id="speedretry" data-cmd="speed.retry">Try the heavy looks again</button><button data-cmd="speed.copy" class="go">Copy</button><button class="shut">Close</button></div></dialog>
 <dialog id="setdlg" class="wide"><h2>Settings</h2><p class="hint">Every switch in the app is here. Each one has its own arrow to put it back.</p>
  <div id="setbody"></div>
- <div class="chips" id="setmore"><button id="themebtn">App colors</button><button id="keybtn">Keys</button><button id="offfill" data-cmd="offline.fill" hidden>Keep every block for offline</button></div>
+ <div class="chips" id="setmore"><button id="themebtn">App colors</button><button id="keybtn">Keys</button><button data-cmd="speed.report">Speed report</button><button id="offfill" data-cmd="offline.fill" hidden>Keep every block for offline</button></div>
  <div class="acts" style="margin-top:16px"><button data-cmd="settings.reset">Reset all settings</button><button class="shut">Done</button></div></dialog>
 <dialog id="libdlg" class="wide"><h2>Library</h2><p class="hint">Everything you made or added, in one place. Every tool can use it. It stays in this browser, so back it up.</p>
  <div class="acts"><label class="file go">Add files<input type="file" id="libfiles" data-cmd="library.add" multiple></label><button data-cmd="library.pack" id="libpack">Pack it all into one addon</button><button data-cmd="backup.open">Back up everything</button></div>
@@ -730,17 +731,22 @@ const err=t=>{$('load').hidden=false;$('load').textContent=t};
    REALMAX is the highest realism step this device draws. The project keeps its own steps; only the drawing stops at REALMAX.
    This part runs before everything else, so it keeps its own small readers. The windows and commands are in projects.js. */
 const phone=touch&&Math.min(screen.width,screen.height)<560,tablet=touch&&!phone;
-const SAFE={key:'openedstudios-',lvl:0,first:false,place:'',thumb:'',died:null,soft:false,reopen:'',hold:'',tab:'',
+const SAFE={key:'openedstudios-',lvl:0,first:false,place:'',thumb:'',died:null,soft:false,reopen:'',hold:'',tab:'',doing:'',at:'',
  get(k,d){try{const v=localStorage.getItem(this.key+k);return v===null?d:JSON.parse(v)??d}catch{return d}},
  put(k,v){try{v===null?localStorage.removeItem(this.key+k):localStorage.setItem(this.key+k,JSON.stringify(v))}catch{}},
  list(){const c=this.get('crash',{});return c&&typeof c==='object'&&!Array.isArray(c)?c:{}},
  times(id){return Math.max(0,Math.min(9,+this.list()[id]?.n||0))},
  fell(id,name){const c=this.list();c[id]={n:this.times(id)+1,t:Date.now(),name:String(name||'').slice(0,60)};this.put('crash',c);this.put('limit',null)}, // a step that was allowed by hand is taken back too
  forget(id){const c=this.list();if(!c[id])return;delete c[id];this.put('crash',Object.keys(c).length?c:null)},
- mark(id,name){if(document.hidden)return;this.put('live',{id,name:String(name||'').slice(0,60),tab:this.tab,t:Date.now(),lvl:this.lvl})},
+ mark(id,name){if(document.hidden)return;this.put('live',{id,name:String(name||'').slice(0,60),tab:this.tab,t:Date.now(),lvl:this.lvl,doing:this.doing,at:this.at})},
+ /* The heavy thing that is being done right now (see cool.js). Written at once, so it is there if the page closes during it */
+ note(what){this.doing=String(what||'').slice(0,60);const l=this.get('live',null);if(l&&l.tab===this.tab&&!document.hidden)this.put('live',{...l,doing:this.doing,at:this.at,t:Date.now()})},
+ /* The page closed by itself: keep what it was doing, for the speed report, and if it was turning a realism group up, remember the step */
+ log(l){let F=this.get('falls',[]);if(!Array.isArray(F))F=[];F.push({t:+l.t||Date.now(),doing:String(l.doing||(l.id==='~hub'?'the start screen world':'')).slice(0,60),at:String(l.at||'').slice(0,90),lvl:+l.lvl||0});this.put('falls',F.slice(-10));
+  const m=/^real:([a-z]+):([2-5])$/.exec(l.doing||'');if(m){let b=this.get('realbad',{});if(!b||typeof b!=='object'||Array.isArray(b))b={};b[m[1]]=Math.min(+b[m[1]]||9,+m[2]);this.put('realbad',b)}},
  clear(){const l=this.get('live',null);if(!l||l.tab===this.tab)this.put('live',null)},
  begin(){try{this.tab=sessionStorage.getItem(this.key+'tab')||'';if(!this.tab)sessionStorage.setItem(this.key+'tab',this.tab=Math.random().toString(36).slice(2));this.reopen=sessionStorage.getItem(this.key+'reopen')||'';sessionStorage.removeItem(this.key+'reopen')}catch{}
-  const l=this.get('live',null);if(l&&l.id&&(touch||l.tab===this.tab||Date.now()-l.t>9000)){this.died={id:l.id,name:l.name};this.fell(l.id,l.name);if(l.lvl&&this.times(l.id)<2)this.fell(l.id,l.name);this.put('live',null)} // on a computer a second window can have its own project open, so a fresh note from another tab is left alone
+  const l=this.get('live',null);if(l&&l.id&&(touch||l.tab===this.tab||Date.now()-l.t>9000)){this.died={id:l.id,name:l.name,doing:l.doing||''};this.log(l);this.fell(l.id,l.name);if(l.lvl&&this.times(l.id)<2)this.fell(l.id,l.name);this.put('live',null)} // on a computer a second window can have its own project open, so a fresh note from another tab is left alone
   this.soft=!!this.died||!!this.reopen&&this.times(this.reopen)>0},
  again(id){try{sessionStorage.setItem(this.key+'reopen',id)}catch{}}};
 SAFE.begin();
@@ -752,11 +758,13 @@ let qual='auto';try{qual=localStorage.getItem(KEY+'-quality')||'auto'}catch{}
 const guess=()=>{let g='';try{const c=document.createElement('canvas').getContext('webgl'),e=c.getExtension('WEBGL_debug_renderer_info');g=e?c.getParameter(e.UNMASKED_RENDERER_WEBGL):'';c.getExtension('WEBGL_lose_context')?.loseContext()}catch{}const mem=navigator.deviceMemory||8,cpu=navigator.hardwareConcurrency||8;if(/llvmpipe|Basic Render|Mali-(4|T)|Adreno \(TM\) [2-5]\d\d|PowerVR|HD Graphics( [2-5]\d\d\d?)?\b/i.test(g)||mem<=3||cpu<=2)return'low';return touch||mem<=4||cpu<=4||/Intel|UHD|Iris/i.test(g)?'medium':'high'};
 /* A phone starts on Fast, but keeps the sharpness and the lamps it had. After a crash everything starts on Fast */
 const qPick=qual!=='auto'&&QUAL[qual],qNow=SAFE.soft||phone&&!qPick?'low':qPick?qual:guess(),Q_=phone&&!qPick&&!SAFE.soft?{...QUAL.low,tile:32,lamps:4,dpr:1.5,wx:.5,msaa:4}:QUAL[qNow];limNow();
+/* A phone that picks its own quality draws light: cheaper shadows, a smaller glow and fewer frames a second (see cool.js). A computer never does */
+const LITE=phone&&!qPick;
 let ren,scene,cam,rig={pick:[]},world={},lights={},floor,dust,T;
 const litM=()=>new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:0,fog:false,side:THREE.DoubleSide,shadowSide:THREE.DoubleSide});
 function setup(){
  ren=new THREE.WebGLRenderer({canvas:$('view'),alpha:true,preserveDrawingBuffer:true,premultipliedAlpha:false});
- ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;ren.shadowMap.autoUpdate=false;ren.autoClear=false;
+ ren.shadowMap.enabled=true;ren.shadowMap.type=liteShadow()?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;ren.shadowMap.autoUpdate=false;ren.autoClear=false;
  scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(28,1,2,9000);
  world.lit=asChar(litM(),true);world.metal=asChar(Object.assign(litM(),{roughness:.34,metalness:.4}));world.glow=new THREE.MeshBasicMaterial({vertexColors:true,fog:false,side:THREE.DoubleSide});
  world.shine=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{t:{value:.35}},vertexShader:'varying vec3 p,n;void main(){p=position;n=abs(normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec3 p,n;uniform float t;float h(vec2 q){vec3 a=fract(vec3(q.xyx)*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}float s(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
@@ -765,6 +773,7 @@ function setup(){
  lights.hemi=new THREE.HemisphereLight('#ffffff','#304040',1);scene.add(lights.hemi);
  for(const k of['key','rim']){const l=lights[k]=new THREE.DirectionalLight('#fff',1);l.castShadow=true;l.shadow.mapSize.set(Q_.shadow,Q_.shadow);
   Object.assign(l.shadow.camera,{left:-24,right:24,top:24,bottom:-24,near:1,far:140});l.shadow.bias=-.0012;l.shadow.normalBias=.015;l.shadow.radius=3;l.target.position.set(0,16,0);scene.add(l,l.target)}
+ if(LITE)lights.rim.shadow.autoUpdate=false; // the weak light from behind throws no shadow on a phone: its shadow map is never drawn, and liteShadow() takes its lookups out of the shaders. It still counts as a shadow light, so the order of the lights stays key, rim, sun
  lights.eye=new THREE.PointLight('#8ff1d7',0,34,1.6);lights.eye.position.set(0,1.6,7.5);rig.head.add(lights.eye);
  const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),gr=x.createRadialGradient(128,128,0,128,128,128);
  gr.addColorStop(0,'#fff');gr.addColorStop(.35,'#999');gr.addColorStop(1,'#000');x.fillStyle=gr;x.fillRect(0,0,256,256);
@@ -2069,7 +2078,7 @@ const ROOMS={
 
 let rm=null,roomMat,pics={},own=null,room=null;const env={dir:{value:new THREE.Vector3},hemi:{value:1},up:{value:new THREE.Color},low:{value:new THREE.Color},tint:{value:new THREE.Color},cdir:{value:new THREE.Vector3(1,1,0)},chemi:{value:0},flat:{value:0},lvl:{value:1},worn:{value:0},wet:{value:0},wetC:{value:new THREE.Color},snow:{value:0},skin:{value:1},fogR:{value:1},fogY:{value:0},fogSun:{value:new THREE.Vector3(0,1,0)},fogSunC:{value:new THREE.Color(0,0,0)}};
 const defOfScene=set=>{const[k,n]=set.split(':');return k==='room'?ROOMS[n]:k==='pic'?BACKS[n]:null};
-function buildRoom(set){
+function buildRoom(set){if(set&&set!=='plain')coolNote('place '+set);
  for(const g of[rm,world.sky])if(g){g.parent.remove(g);g.traverse(o=>{o.geometry?.dispose();if(o.userData.own){o.material.map?.dispose();o.material.dispose()}})}rm=null;room=null;world.sky=null;world.def=null;
  for(const p of lights.lamps)p.userData.p=0;let o=defOfScene(set);if(!o||!tiles)return;const w=set.startsWith('pic:'),z=S.scene,K=BACKS[z.sky],same=(v,on,was)=>v==='on'?was||on:v==='off'?undefined:was;const alter=q=>{const k=K?{...q,...Object.fromEntries(['sky','sun','amb','body','stars','cloud','end','low'].map(n=>[n,K[n]])),fog:[K.fog[0],q.fog?.[1]||K.fog[1],q.fog?.[2]||K.fog[2]]}:{...q};k.cloud=same(z.clouds,'#ffffff',k.cloud);k.stars=same(z.stars,1,k.stars);if(z.body)k.body=z.body==='none'?undefined:z.body;return k};if(w)o=alter(o);world.def=o;
  room=vox({nat:natOf(),...(w?{b:[-46,-16,-46,46,60,46],world:1,open:1,make:o.make,wood:/Village|Castle/.test(set),opt:{hills:Math.round(z.hills/10)*10,trees:z.trees,plants:z.plants,ground:z.ground||null}}:o)});room.set=set;room.world=w;room.b=w?[-16,0,-16,16,60,16]:o.b;rm=room.group;rm.scale.setScalar(U);scene.add(rm);room.txt='';room.map=new Map;room.def=w?(o.lamps||[]).map(l=>[...l,o.lampC||'#ff6a1c',o.lampC?1:1.6]):[];const me=room;syncBuild(true);useTex(me.need).then(()=>{if(room!==me)return;if(rv(z,'grass')>1)lawnTile();me.draw();me.ready=true;drawBar();mapBase();ren.shadowMap.needsUpdate=true;dirty=true;moving=true;drawMap();if(tiles.fail)say('Some textures could not load. Check your internet, then pick it again.');tiles.fail=false});const k=w?o:o.sky?alter(BACKS[o.sky]):null;world.real=false;if(k)world.sky=paintSky(k,w);world.sun=k;
@@ -2852,7 +2861,7 @@ function apply(X=D){ // state to scene
  {const o=world.def,w=room?.world,a=w?new THREE.Color(o.amb[0]).multiplyScalar(o.amb[2]):null;env.flat.value=s.fx?0:1;env.lvl.value=s.fx?1:w?Math.max(.12,Math.min(1,(a.r+a.g+a.b)/3*.95)):rm?.5:.85}
  const wt=WEATHER[s.wx],wf=wt?.fog,wk=s.wxF/100;floor.visible=s.floor&&!s.clear&&!rm;
  if(rm){const o=world.def,w=room.world,f=scene.fog,t=s.turn*R,p=Math.cos(t),q=Math.sin(t);rm.visible=!s.clear;const fg=farSync(s);rm.rotation.y=t;rm.position.set(-(s.px*p+s.pz*q)*U,-s.py*U,-(-s.px*q+s.pz*p)*U);
-  if(w){f.color.set(o.fog[0]);f.near=Math.max(c.dist*.7,o.fog[1]*U)*Math.pow(2,(50-s.fog)/30);f.far=Math.max(o.fog[2]*U,c.dist*1.6)*Math.pow(2,(50-s.fog)/30);if(fg){f.near=Math.max(f.near,90*U*Math.pow(2,(50-s.fog)/30));f.far=Math.max(f.far,430*U*Math.pow(2,(50-s.fog)/30))}}else{f.color.set(o.fog);f.near=c.dist;f.far=c.dist+U*o.far*Math.pow(2,(50-s.fog)/25)}
+  if(w){f.color.set(o.fog[0]);f.near=Math.max(c.dist*.7,o.fog[1]*U)*Math.pow(2,(50-s.fog)/30);f.far=Math.max(o.fog[2]*U,c.dist*1.6)*Math.pow(2,(50-s.fog)/30);if(fg){f.near=Math.max(f.near,90*U*Math.pow(2,(50-s.fog)/30));f.far=Math.max(f.far,430*U*Math.pow(2,(50-s.fog)/30))}else if(LITE&&farWant()){f.near*=.7;f.far*=.86}}else{f.color.set(o.fog);f.near=c.dist;f.far=c.dist+U*o.far*Math.pow(2,(50-s.fog)/25)}
   if(s.skyOn&&w)f.color.set(s.skyB);if(wf&&wk>0&&(w||o.sky)){f.color.lerp(new THREE.Color(wf[0]),Math.min(1,.35+wf[2])*Math.min(1,wk));f.far=Math.min(f.far,Math.max(c.dist*1.05+wf[1]*U/Math.max(.2,wk),wf[1]*U/Math.max(.2,wk)));f.near=Math.min(f.near,c.dist*.8+f.far*.1)}
   const dk=1-(1-(wt?.dark??1))*Math.min(1,s.wxA/100);env.tint.value.set(s.bt).multiplyScalar(w||o.sky?s.bb/100*(w?dk:Math.sqrt(dk)):s.bb/100);
   env.dir.value.set(w?0:s.shade/100,w?0:s.shade/100,1);env.hemi.value=w?0:1;env.up.value.set(w?o.amb[0]:'#000');env.low.value.set(w?o.amb[1]:'#000');if(w){env.up.value.multiplyScalar(o.amb[2]);env.low.value.multiplyScalar(o.amb[2])}
@@ -2884,7 +2893,7 @@ function frame({dy,dist,fov}){apply(S);const h=headAt();apply();Object.assign(S.
 function post(){
  const rt=(w,h,n=0)=>new THREE.WebGLRenderTarget(w,h,{type:THREE.HalfFloatType,samples:n});
  const V='varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',M=(fs,un)=>new THREE.ShaderMaterial({vertexShader:V,fragmentShader:'varying vec2 u;'+fs,uniforms:Object.fromEntries(Object.entries(un).map(([k,v])=>[k,{value:v}])),depthTest:false,depthWrite:false,blending:THREE.NoBlending});
- T={main:rt(4,4,Q_.msaa),geo:new THREE.WebGLRenderTarget(4,4,{depthTexture:new THREE.DepthTexture(4,4),minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter}),aot:new THREE.WebGLRenderTarget(4,4),env:new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,magFilter:THREE.LinearFilter,depthTexture:new THREE.DepthTexture(4,4)}),b:[512,256,128,64].map(h=>[rt(h,h),rt(h,h)]),rt,
+ T={main:rt(4,4,Q_.msaa),geo:new THREE.WebGLRenderTarget(4,4,{depthTexture:new THREE.DepthTexture(4,4),minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter}),aot:new THREE.WebGLRenderTarget(4,4),env:new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,magFilter:THREE.LinearFilter,depthTexture:new THREE.DepthTexture(4,4)}),b:(LITE?[256,128,64,32]:[512,256,128,64]).map(h=>[rt(h,h),rt(h,h)]),rt,
   copy:M('uniform sampler2D t;void main(){gl_FragColor=vec4(texture2D(t,u).rgb,1.);}',{t:null}),
   bright:M('uniform sampler2D t;uniform float lo;void main(){vec3 c=texture2D(t,u).rgb;float m=max(c.r,max(c.g,c.b));gl_FragColor=vec4(min(c,vec3(4.))*smoothstep(lo,lo+.5,m),1.);}',{t:null,lo:1}),
   blur:M('uniform sampler2D t;uniform vec2 d;void main(){vec3 c=vec3(0.);float s=0.;for(int i=-6;i<=6;i++){float w=exp(-float(i*i)/14.);c+=texture2D(t,u+d*float(i)).rgb*w;s+=w;}gl_FragColor=vec4(c/s,1.);}',{t:null,d:new THREE.Vector2}),
@@ -2907,7 +2916,7 @@ function post(){
   if(ao>0.){float o=0.;for(int i=0;i<4;i++)o+=texture2D(aot,w0+apx*vec2(i<2?-1.:1.,i==0||i==2?-1.:1.)).r;s.rgb*=mix(1.,o*.25,ao);}
   s.rgb*=1.-dk*s.a;
   ${EDGEGL}  vec3 g=(texture2D(b0,w0).rgb*.25+texture2D(b1,w0).rgb*.6+texture2D(b2,w0).rgb*.6+texture2D(b3,w0).rgb*.5)*bloom;
-  vec2 q=(w0-.5)*vec2(ar,1.);float f=fbm(q*3.2+vec2(3.,fbm(q*2.4+4.)*1.6));
+  vec2 q=(w0-.5)*vec2(ar,1.);float f=mist>0.?fbm(q*3.2+vec2(3.,fbm(q*2.4+4.)*1.6)):0.;
   float r=1.-smoothstep(0.,.85,length(q-vec2(.05,.06)));
   vec3 b=mix(bg,bg2,r*r*(1.-mist*.6+mist*2.6*max(f-.3,0.)));if(pk>.5)b=pk>1.5?vec3(0.):P(w0)*pd*pt;b+=bg2*mist*smoothstep(.5,-.5,q.y)*f*f*2.2;
   float v=1.-vig*smoothstep(.28,.86,length(w0-.5)*1.15);
@@ -2932,16 +2941,16 @@ function pass(m,to){T.q.material=m;ren.setRenderTarget(to);ren.render(T.scene,T.
 /* How many samples this graphics chip can really give the kind of picture we draw into. Asked once */
 let msMax=-1;const msCap=n=>{if(msMax<0){msMax=0;try{const g=ren.getContext();if(ren.capabilities.isWebGL2&&g.getExtension('EXT_color_buffer_float')){const a=g.getInternalformatParameter(g.RENDERBUFFER,g.RGBA16F,g.SAMPLES);msMax=a&&a.length?Math.max(...a):0}}catch{}}return Math.min(n,msMax)};
 const edges=(w,h,ui)=>msCap(SAFE.lvl?0:phone&&!ui?w*h>5e6?0:w*h>1.5e6?2:4:Q_.msaa);
-function draw(w,h,ui){farLook(!!ui);{const n=edges(w,h,ui);if(T.main.samples!==n){T.main.samples=n;T.main.dispose()}}if(world.ghost&&!ui)world.ghost.visible=false;world.mark.visible=!!ui&&!!rm&&!fp.on&&tab==='Move'&&!D.scene.clear;
+function draw(w,h,ui){farLook(!!ui);const dr=coolDraft(ui);{const n=edges(w,h,ui);if(T.main.samples!==n){T.main.samples=n;T.main.dispose()}}if(world.ghost&&!ui)world.ghost.visible=false;world.mark.visible=!!ui&&!!rm&&!fp.on&&tab==='Move'&&!D.scene.clear;
  ren.setPixelRatio(1);ren.setSize(w,h,false);T.main.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();mirrorPass(w,h);
  T.bright.uniforms.lo.value=D.light.glow>0?.6:1.12;ren.setClearColor(0,0);ren.setRenderTarget(T.main);ren.clear();CUT.value=T.main.samples>0?1:0;VIEWH.value=h;ren.render(scene,cam);CUT.value=0;
- const lit=!D.scene.fx?0:Math.max(D.light.glow/100*.7,rm&&rm.visible?(room.world?.22:.4):0);let src=T.main;if(lit)T.b.forEach(([a,b],i)=>{if(!i){T.bright.uniforms.t.value=src.texture;pass(T.bright,b);src=b}
-  const u=T.blur.uniforms;u.t.value=src.texture;u.d.value.set(1.4/a.width*h/w,0);pass(T.blur,a);u.t.value=a.texture;u.d.value.set(0,1.4/a.width);
-  if(src===b){const x=T.b[1][1];x.setSize(a.width,a.height);pass(T.blur,x);u.t.value=x.texture;u.d.value.set(0,0);pass(T.blur,b);x.setSize(256,256)}else pass(T.blur,b);src=b});
+ const lit=!D.scene.fx?0:Math.max(D.light.glow/100*.7,rm&&rm.visible?(room.world?.22:.4):0);let src=T.main;const BK=LITE?2:1;if(lit)T.b.forEach(([a,b],i)=>{if(!i){T.bright.uniforms.t.value=src.texture;pass(T.bright,b);src=b}
+  const u=T.blur.uniforms;u.t.value=src.texture;u.d.value.set(1.4/(a.width*BK)*h/w,0);pass(T.blur,a);u.t.value=a.texture;u.d.value.set(0,1.4/(a.width*BK));
+  pass(T.blur,b);src=b});
  const u=T.mix.uniforms,l=D.light,s=D.scene;u.t.value=T.main.texture;T.b.forEach((b,i)=>u['b'+i].value=b[1].texture);
  const p=s.set==='pic:own'&&!s.clear?picFor('own'):null,E=rm&&rm.visible;u.pk.value=E?2:p?1:0;if(p){const pa=p.image.width/p.image.height,ar=w/h,z=1+s.zoom/50,x=Math.min(1,ar/pa)/z,y=Math.min(1,pa/ar)/z,vf=D.cam.fov,hf=2*Math.atan(Math.tan(vf*R/2)*ar)/R;u.pic.value=p;u.pm.value.set(x,y,-s.picX/100*(1-x)/2-(s.still?(D.cam.az+s.turn)/hf*x:0),-s.picY/100*(1-y)/2-(s.still?D.cam.el/vf*y:0));u.pb.value=Math.pow(s.blur/100,1.6)*2.2;u.pd.value=s.bb/100;u.pt.value.set(s.bt)}
  const B=E&&s.blur>.5&&!fp.on&&!SAFE.lvl?s.blur/100:0;u.bl.value=B;if(B){const rs=ui&&(moving||grab)&&qNow!=='high'?.5:1;T.env.setSize(Math.max(8,w*rs|0),Math.max(8,h*rs|0));const off=[...(s.blurA?[]:[...crew.values()].map(r=>r.stand)),wx.near,world.mark].filter(o=>o&&o.visible);off.forEach(o=>o.visible=false);ren.setClearColor(0,0);ren.setRenderTarget(T.env);ren.clear();ren.render(scene,cam);off.forEach(o=>o.visible=true);u.ev.value=T.env.texture;u.dp.value=T.env.depthTexture;u.foc.value=focNow();u.nearB.value=s.blurF?1:0;u.allB.value=s.blurA?1:0;u.cn.value=cam.near;u.cf.value=cam.far}
- {const RX=realNums(s),st=world.sky&&E&&!D.scene.clear&&s.sh>-6?sunDir():null,front=st?-st.clone().transformDirection(cam.matrixWorldInverse).z:0,ray=front>.05?RX.rays/100*Math.min(1,front*2.5)*(1-Math.min(1,(world.dome?.material.uniforms.fogK.value||0)*.8)):0,tn=SAFE.lvl?0:s.toon,G=RX.ao>0||ray>0||tn>0;u.film.value=RX.film/100;u.toon.value=tn/100;u.rows.value=s.pixel>0?Math.round(Math.exp(6.05-(6.05-3.8)*s.pixel/100)):0;u.geo.value=G?1:0;u.ao.value=RX.ao/100;u.rays.value=ray;
+ {const RX=dr?{...realNums(s),ao:0,rays:0}:realNums(s),st=world.sky&&E&&!D.scene.clear&&s.sh>-6?sunDir():null,front=st?-st.clone().transformDirection(cam.matrixWorldInverse).z:0,ray=front>.05?RX.rays/100*Math.min(1,front*2.5)*(1-Math.min(1,(world.dome?.material.uniforms.fogK.value||0)*.8)):0,tn=SAFE.lvl?0:s.toon,G=RX.ao>0||ray>0||tn>0;u.film.value=RX.film/100;u.toon.value=tn/100;u.rows.value=s.pixel>0?Math.round(Math.exp(6.05-(6.05-3.8)*s.pixel/100)):0;u.geo.value=G?1:0;u.ao.value=RX.ao/100;u.rays.value=ray;
   if(G){const a=Math.max(2,w>>1),b=Math.max(2,h>>1);T.geo.setSize(a,b);const q=[wx.near,...(room?.nat?.children||[]).filter(o=>o.name==='lawn')].filter(o=>o?.visible);for(const o of q)o.visible=false;ren.setClearColor(0,0);ren.setRenderTarget(T.geo);ren.clear();ren.render(scene,cam);for(const o of q)o.visible=true;u.gd.value=T.geo.depthTexture;u.cn.value=cam.near;u.cf.value=cam.far;
    if(ray){const p=st.clone().multiplyScalar(4000).add(cam.position).project(cam);u.sp.value.set(p.x*.5+.5,p.y*.5+.5);u.sc.value.set(world.sun.sun?.[0]||'#fff')}
    if(RX.ao>0){T.aot.setSize(a,b);const v=T.ao.uniforms;v.dp.value=T.geo.depthTexture;v.cn.value=cam.near;v.cf.value=cam.far;v.tn.value.set(Math.tan(cam.fov*R/2)*w/h,Math.tan(cam.fov*R/2));pass(T.ao,T.aot);u.aot.value=T.aot.texture;u.apx.value.set(1/a,1/b)}}}
@@ -2954,8 +2963,8 @@ function draw(w,h,ui){farLook(!!ui);{const n=edges(w,h,ui);if(T.main.samples!==n
    and far edges get more than one look for each screen pixel. Never more than about 4 million pixels, and it still drops while moving if frames get slow */
 const overDraw=(d,b)=>qNow==='high'&&!touch&&!SAFE.lvl&&d<1.5?Math.max(d,Math.min(1.5,Math.sqrt(4.2e6/Math.max(1,b.width*b.height)))):d;
 let look=false,last=0,slow=0,slowK=1,sharp=false,quick=0,quickMin=80,upAt=0;
-function tick(t=0){liqTick(t);const dt=Math.min(.05,(t-last)/1000||0);last=t;if(cur&&!document.hidden){if(fp.on)fpTick(dt);else{camTick(dt);walkTick(dt)}let sh=dirty||!!swing;if(moving){touched=false;const co=camOnly&&!swing&&!fp.on&&Math.abs(D.cam.dist-S.cam.dist)<.01;if(co){if(calm){D.cam=structuredClone(S.cam);moving=false}else moving=easeCam(D.cam,S.cam);applyCam(D,true)}else{if(calm){D=structuredClone(S);moving=false;touched=true}else moving=ease(D,S,1-Math.exp(-dt*15));if(swing)moving=true;sh=sh||touched;apply();if(fp.on)fpCam();drawMap();if(tab==='Light')drawPad()}}
- if(dirty||look){dirty=look=false;if(sh)ren.shadowMap.needsUpdate=D.scene.fx;const b=$('stage').getBoundingClientRect(),d=overDraw(Math.min(devicePixelRatio||1,SAFE.lvl?1:touch?Math.min(1.75,Q_.dpr):Q_.dpr),b)*(moving||grab||fp.on?slowK:1);if(moving||grab||fp.on){if(dt>.034&&dt<.05||dt>=.05)slow=Math.min(40,slow+1);else slow=Math.max(0,slow-.5);if(slow>14&&slowK>.5){slowK=Math.max(.5,slowK-.15);slow=quick=0;if(t-upAt<4000)quickMin=Math.min(2400,quickMin*2)}else if(slowK<1){quick=dt<.022?quick+1:Math.max(0,quick-2);if(quick>quickMin){slowK=Math.min(1,slowK+.1);quick=0;upAt=t}}}else if(slowK<1)sharp=true;if(b.width>1&&!CLIP.busy)draw(Math.round(b.width*d),Math.round(b.height*d),true)}}if(sharp&&!moving&&!grab&&!fp.on){sharp=false}if(farOn&&!moving&&!grab&&!fp.on)dirty=true;requestAnimationFrame(tick)}
+function tick(t=0){if(coolSkip(t,last))return requestAnimationFrame(tick);liqTick(t);const dt=Math.min(.05,(t-last)/1000||0);last=t;if(cur&&!document.hidden){if(fp.on)fpTick(dt);else{camTick(dt);walkTick(dt)}let sh=dirty||!!swing;if(moving){touched=false;const co=camOnly&&!swing&&!fp.on&&Math.abs(D.cam.dist-S.cam.dist)<.01;if(co){if(calm){D.cam=structuredClone(S.cam);moving=false}else moving=easeCam(D.cam,S.cam);applyCam(D,true)}else{if(calm){D=structuredClone(S);moving=false;touched=true}else moving=ease(D,S,1-Math.exp(-dt*15));if(swing)moving=true;sh=sh||touched;apply();if(fp.on)fpCam();drawMap();if(tab==='Light')drawPad()}}
+ if(dirty||look){dirty=look=false;if(sh)ren.shadowMap.needsUpdate=D.scene.fx;const b=$('stage').getBoundingClientRect(),d=overDraw(Math.min(devicePixelRatio||1,SAFE.lvl?1:touch?Math.min(1.75,Q_.dpr):Q_.dpr),b)*(moving||grab||fp.on?slowK:1);if(moving||grab||fp.on){if(dt>.034&&dt<.05||dt>=.05)slow=Math.min(40,slow+1);else slow=Math.max(0,slow-.5);if(slow>14&&slowK>.5){slowK=Math.max(.5,slowK-.15);slow=quick=0;if(t-upAt<4000)quickMin=Math.min(2400,quickMin*2)}else if(slowK<1){quick=dt<.022?quick+1:Math.max(0,quick-2);if(quick>quickMin){slowK=Math.min(1,slowK+.1);quick=0;upAt=t}}}else if(slowK<1)sharp=true;if(b.width>1&&!CLIP.busy){draw(Math.round(b.width*d),Math.round(b.height*d),true);coolDrew()}}}if(sharp&&!moving&&!grab&&!fp.on){sharp=false}if((farOn||COOL.draft)&&!moving&&!grab&&!fp.on)dirty=true;coolFrame(t);requestAnimationFrame(tick)}
 
 /* ---------- panel ---------- */
 const BOX={};
@@ -3192,7 +3201,7 @@ const MASTER=[['Minecraft','The normal game'],['Smooth','A little softer everywh
 /* The dials are kept as one short text, one digit for each, so they save small and undo in one go */
 const realFix=r=>RK.map((k,i)=>{const c=(r||'')[i];return c>='1'&&c<='5'?c:'1'}).join('');
 // rset is what the project says, rv is what this device draws (see REALMAX in safe.js)
-const rset=(s,k)=>{const c=(s.real||'')[RI[k]];return c>='1'&&c<='5'?+c:1},rv=(s,k)=>Math.min(REALMAX,rset(s,k)),T5=(s,k,t)=>t[rv(s,k)-1];
+const rset=(s,k)=>{const c=(s.real||'')[RI[k]];return c>='1'&&c<='5'?+c:1},rv=(s,k)=>Math.min(REALMAX,realCap(k),rset(s,k)),T5=(s,k,t)=>t[rv(s,k)-1];
 const realWith=(r,k,v)=>{const a=realFix(r).split('');a[RI[k]]=String(Math.max(1,Math.min(5,Math.round(+v)||1)));return a.join('')};
 const masterNow=()=>{const r=realFix(S.scene.real);return[...r].every(c=>c===r[0])?+r[0]:0};
 /* What the steps mean in numbers, for the parts that are plain amounts */
@@ -3476,7 +3485,7 @@ const flameMat=()=>roomMat.flame||=cover(new THREE.ShaderMaterial({side:THREE.Do
   vec3 hot=kind>1.5?vec3(.6,1.,1.05):vec3(1.,.85,.5),mid=kind>1.5?vec3(.08,.7,.9):vec3(1.,.4,.05),cool=kind>1.5?vec3(.02,.18,.5):vec3(.7,.07,.01);vec3 col=mix(cool,mid,smoothstep(.05,.5,f))*f;col=mix(col,hot*1.5,core);
   gl_FragColor=vec4(col*(lvl>4.5?1.25:1.)*.8*tint,1.);}`}),true);
 function mirrorPass(w,h){ // draws the scene upside down for the water, only when water is there
- const s=D.scene,wm=roomMat.water;waterU.has.value=0;if(!wm||!rm?.visible||rv(s,'water')<4||room.wy===undefined)return;const y=rm.position.y+room.wy*U;if(cam.position.y<=y+.5)return;const k=qNow==='high'?.6:.4,W=Math.max(8,w*k|0),H_=Math.max(8,h*k|0);mirT||=new THREE.WebGLRenderTarget(8,8,{type:THREE.HalfFloatType});mirT.setSize(W,H_);const v=mirCam||=new THREE.PerspectiveCamera;v.fov=cam.fov;v.aspect=cam.aspect;v.near=2;v.far=cam.far;const rot=new THREE.Matrix4().extractRotation(cam.matrixWorld),t=new THREE.Vector3(0,0,-1).applyMatrix4(rot).add(cam.position);v.position.set(cam.position.x,2*y-cam.position.y,cam.position.z);v.up.set(0,1,0).applyMatrix4(rot);v.up.y*=-1;v.up.negate();v.up.set(0,1,0).applyMatrix4(rot).reflect(new THREE.Vector3(0,1,0));v.lookAt(t.x,2*y-t.y,t.z);v.updateProjectionMatrix();v.updateMatrixWorld(true);waterU.mat.value.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(v.projectionMatrix).multiply(v.matrixWorldInverse);
+ const s=D.scene,wm=roomMat.water;waterU.has.value=0;if(!wm||!rm?.visible||rv(s,'water')<4||room.wy===undefined)return;const y=rm.position.y+room.wy*U;if(cam.position.y<=y+.5)return;const k=(qNow==='high'?.6:.4)*(COOL.draft?.5:1),W=Math.max(8,w*k|0),H_=Math.max(8,h*k|0);mirT||=new THREE.WebGLRenderTarget(8,8,{type:THREE.HalfFloatType});mirT.setSize(W,H_);const v=mirCam||=new THREE.PerspectiveCamera;v.fov=cam.fov;v.aspect=cam.aspect;v.near=2;v.far=cam.far;const rot=new THREE.Matrix4().extractRotation(cam.matrixWorld),t=new THREE.Vector3(0,0,-1).applyMatrix4(rot).add(cam.position);v.position.set(cam.position.x,2*y-cam.position.y,cam.position.z);v.up.set(0,1,0).applyMatrix4(rot);v.up.y*=-1;v.up.negate();v.up.set(0,1,0).applyMatrix4(rot).reflect(new THREE.Vector3(0,1,0));v.lookAt(t.x,2*y-t.y,t.z);v.updateProjectionMatrix();v.updateMatrixWorld(true);waterU.mat.value.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(v.projectionMatrix).multiply(v.matrixWorldInverse);
  const pl=new THREE.Plane(new THREE.Vector3(0,1,0),-y+.4).applyMatrix4(v.matrixWorldInverse),cp=new THREE.Vector4(pl.normal.x,pl.normal.y,pl.normal.z,pl.constant),pm_=v.projectionMatrix.elements,q=new THREE.Vector4((Math.sign(cp.x)+pm_[8])/pm_[0],(Math.sign(cp.y)+pm_[9])/pm_[5],-1,(1+pm_[10])/pm_[14]);cp.multiplyScalar(2/cp.dot(q));pm_[2]=cp.x;pm_[6]=cp.y;pm_[10]=cp.z+1;pm_[14]=cp.w;
  const off=[];rm.traverse(o=>{if((o.material===wm||o.name==='lawn'||o.isPoints)&&o.visible){o.visible=false;off.push(o)}});if(wx.near?.visible){wx.near.visible=false;off.push(wx.near)}ren.setClearColor(0,0);ren.setRenderTarget(mirT);ren.clear();ren.render(scene,v);for(const o of off)o.visible=true;waterU.refl.value=mirT.texture;waterU.has.value=1}
 function shine(s){const m=roomMat.shiny;if(!m)return;const N_=realNums(s),sf=s.fx?rv(s,'surface'):1,mi=s.fx?rv(s,'mirror'):1;reliefApply(s);
@@ -3509,9 +3518,10 @@ function reliefPut(i,H){const g=REL.g,a=REL.tex.image.data,x0=i%COLS_*g,y0=(i/CO
 function reliefSync(){if(!tiles)return;if(REL.of!==tiles){REL.tex?.dispose();const g=REL.g=Math.min(32,tiles.size);REL.w=g*COLS_;REL.h=g*ROWS_;REL.done=new Set;REL.of=tiles;REL.tex=new THREE.DataTexture(new Uint8Array(REL.w*REL.h).fill(255),REL.w,REL.h,THREE.RedFormat,THREE.UnsignedByteType);REL.tex.unpackAlignment=1;RELU.uRelT.value=REL.tex;RELU.uRelG.value=g}
  if(REL.done.size===tiles.slots.size)return;const n=tiles.size;let any=false;for(const[k,i]of tiles.slots){if(REL.done.has(k))continue;REL.done.add(k);any=true;reliefPut(i,reliefOf(tiles.x.getImageData(i%COLS_*n,(i/COLS_|0)*n,n,n).data,n,REL.g,k));reliefPack(k,i,tiles)}if(any)REL.tex.needsUpdate=true}
 /* Called with the other surface settings each time the scene is applied */
-function reliefApply(s){const st=s.fx?rv(s,'surface'):1,on=st>1&&!!tiles,[d,n,p,sh]=RELS[st-1],k=Math.max(0,s.deep??100)/100;if(on)reliefSync();RELU.uRel.value.set(d*k,n*Math.min(1.6,k),Math.min(.8,p*Math.sqrt(k)),sh);RELU.uRelFar.value=(qNow==='low'?26:touch?36:60)*U;
- const rk=phone||qNow==='low'?2:4; // lines of sight for each screen pixel: 4 kills the sparkle, 2 is what a phone can afford
- for(const m of[roomMat.lit,roomMat.shiny])if(!!m.defines.RELIEF!==on||on&&m.defines.RELK!==rk){if(on){m.defines.RELIEF=1;m.defines.RELK=rk}else{delete m.defines.RELIEF;delete m.defines.RELK}m.needsUpdate=true}}
+function reliefApply(s){const st=s.fx?rv(s,'surface'):1,on=st>1&&!!tiles,[d,n,p,sh]=RELS[st-1],k=Math.max(0,s.deep??100)/100;if(on)reliefSync();RELU.uRel.value.set(d*k,n*Math.min(1.6,k),Math.min(.8,p*Math.sqrt(k)),sh);RELU.uRelFar.value=COOL.relFar=(qNow==='low'?26:touch?36:60)*U;
+ const rk=phone||qNow==='low'?2:4,dl=[lights.key,lights.rim,lights.sun],sn=dl.filter(l=>l.castShadow).concat(dl.filter(l=>!l.castShadow)).indexOf(lights.sun); // lights that throw a shadow come first in the shader's list, so the sun is not always the third one
+  // lines of sight for each screen pixel: 4 kills the sparkle, 2 is what a phone can afford
+ for(const m of[roomMat.lit,roomMat.shiny])if(!!m.defines.RELIEF!==on||on&&(m.defines.RELK!==rk||m.defines.RELSUN!==sn)){if(on){m.defines.RELIEF=1;m.defines.RELK=rk;m.defines.RELSUN=sn}else{delete m.defines.RELIEF;delete m.defines.RELK;delete m.defines.RELSUN}m.needsUpdate=true}}
 const RELGL=`#ifdef RELIEF
 uniform sampler2D uRelT;uniform vec4 uRel;uniform float uRelG,uRelFar;float rSun=1.;vec3 rNorm;
 float rTop(ivec2 T,ivec2 c){int g=int(uRelG);return texelFetch(uRelT,T*g+ivec2((c.x%g+g)%g,(c.y%g+g)%g),0).r;}
@@ -3525,7 +3535,7 @@ const RELMAP=`#ifdef RELIEF
  if(abs(dt)>1e-9&&near>0.){vec3 gu=(c1*g0.x+c0*g1.x)/dt*A.x,gv=(c1*g0.y+c0*g1.y)/dt*A.y,nu=normalize(gu),nv=normalize(gv),V=P/far,nSum=vec3(0.);vec2 t=vMapUv*A,F=floor(t);ivec2 T=ivec2(F);float dep=uRel.x*near*17.07,sSum=0.;rCol=vec4(0.);
   vec2 D=vec2(dot(gu,V),dot(gv,V))*uRelG/max(-dot(V,N),.2),iv=1./max(abs(D),vec2(1e-6)),sd=sign(D);ivec2 st=ivec2(sd);
   #if NUM_DIR_LIGHTS>2
-  vec3 L=uHemi<.5?directionalLights[2].direction:directionalLights[0].direction;float nl=dot(N,L);vec2 E=vec2(dot(gu,L),dot(gv,L))*uRelG/max(nl,.16),es=sign(E),ei=1./max(abs(E),vec2(1e-6));ivec2 et=ivec2(es);
+  vec3 L=uHemi<.5?directionalLights[RELSUN].direction:directionalLights[0].direction;float nl=dot(N,L);vec2 E=vec2(dot(gu,L),dot(gv,L))*uRelG/max(nl,.16),es=sign(E),ei=1./max(abs(E),vec2(1e-6));ivec2 et=ivec2(es);
   #endif
   /* A few lines of sight for each screen pixel, spread inside it. One alone lands on a pixel's bright side wall or misses it by chance, and that sparkles when the camera moves */
   for(int j=0;j<RELK;j++){
@@ -5151,7 +5161,7 @@ function mwWorld(cv,sky,opt={}){
   const tm=timeNow(),w=wx();let P;if(tm==='cycle'){const d=W.day,K=[[0,'night'],[.2,'night'],[.28,'sunset'],[.38,'day'],[.62,'day'],[.72,'sunset'],[.8,'night'],[1,'night']];let i=0;while(i<K.length-2&&d>=K[i+1][0])i++;P=palMix(PAL[K[i][1]],PAL[K[i+1][1]],(d-K[i][0])/(K[i+1][0]-K[i][0]))}else P=PAL[tm]||PAL.night;
   const grey=w==='storm'?.55:w==='rain'?.28:w==='fog'?.4:w==='snow'?.2:0,gm=c=>{if(!grey)return c;const g=(c[0]+c[1]+c[2])/3*(w==='storm'?.6:.85);return c.map(v=>v+(g-v)*grey)},top=gm(P.top),mid=gm(P.mid),hz=gm(P.hz),fl=W.flash;
   US.uTop.value.set(...top).addScalar(fl*.3);US.uMid.value.set(...mid).addScalar(fl*.4);US.uHz.value.set(...hz).addScalar(fl*.4);US.uDiscC.value.set(...P.dc).multiplyScalar(1-grey*1.4>0?1-grey*1.4:0);US.uDisc.value.set(P.ds,P.dg);US.uSunD.value.set(...T.sunDir);
-  const hzK=(w==='fog'?.45:w==='storm'?.7:w==='rain'?.85:1)/Math.max(.25,W.haze);F.c.value.copy(US.uHz.value);F.v.value.set(T.fog[0]*hzK,T.fog[1]*hzK);
+  const hzK=(w==='fog'?.45:w==='storm'?.7:w==='rain'?.85:1)/Math.max(.25,W.haze*(phone?1.3:1));F.c.value.copy(US.uHz.value);F.v.value.set(T.fog[0]*hzK,T.fog[1]*hzK);
   const b=W.bright,dimSun=1-grey*1.2;U.uAmb.value.set(...P.amb).multiplyScalar(b*(1-grey*.15)).addScalar(fl*.8);U.uSun.value.set(...P.sun).multiplyScalar(b*Math.max(.15,dimSun));U.uGlow.value=W.glow*P.glow*(T.glowK||1);U.uEmit.value=(.55+.45*Math.min(1.5,W.glow))*P.emit;UH.uK.value=W.glow*P.halo*(T.haloK||1);
   const day=[P.amb[0]+P.sun[0]*.55,P.amb[1]+P.sun[1]*.55,P.amb[2]+P.sun[2]*.55].map(v=>Math.min(1.25,v*b));mCar.uniforms.uLit.value.set(...day);for(const m of lits)m.uniforms.uLit.value.set(...day);
   for(const m of plainM){const k=m.userData.what,c=m.uniforms.uCol.value;if(k==='cube'||k==='board'){const e=Math.min(1.15,U.uEmit.value);c.set(e,e,e,1)}else if(k==='pic'){const g=m.userData.glow||0,e=U.uEmit.value;c.set(Math.min(1.1,day[0]*(1-g)+g*e*(1.6-P.glow*.6)),Math.min(1.1,day[1]*(1-g)+g*e*(1.6-P.glow*.6)),Math.min(1.1,day[2]*(1-g)+g*e*(1.6-P.glow*.6)),1)}else if(k==='fall')c.set(Math.min(1,day[0]*1.1),Math.min(1,day[1]*1.1),Math.min(1,day[2]*1.15),.8);else{const q=m.userData.col||[1,1,1];c.set(q[0]*day[0],q[1]*day[1],q[2]*day[2],1)}}
@@ -5437,7 +5447,7 @@ function liqSet(t){LQ.t=t;waterU.tm.value=liquidU.tm.value=t%3600;if(!LQ.mats)re
 const liqFr=new THREE.Frustum,liqBox=new THREE.Matrix4;
 function liqSeen(){if(!room?.ready||!rm?.visible)return false;liqFr.setFromProjectionMatrix(liqBox.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));for(const m of room.group.children)if(m.userData.liq&&liqFr.intersectsObject(m))return true;return false}
 /* Runs every frame. It redraws only while water or lava is in view, a few times a second, and less often on a slow device */
-function liqTick(t){const gap=t-LQ.last;LQ.last=t;if(LQ.drew){LQ.drew=false;LQ.cost=LQ.cost*.7+Math.min(800,Math.max(0,gap-17))*.3}flowTick(performance.now());if(t<LQ.next||CLIP.busy||!liqMove()||MAIN().hidden)return;const f={low:10,medium:15,high:20}[qNow],w=Math.max(1000/f,LQ.cost*4),dt=LQ.at?Math.min(.4,(t-LQ.at)/1000):0;LQ.next=t+w-4;LQ.at=t;if(!liqSeen()){LQ.at=0;return}liqSet(LQ.t+dt);look=true;LQ.drew=true}
+function liqTick(t){const gap=t-LQ.last;LQ.last=t;if(LQ.drew){LQ.drew=false;LQ.cost=LQ.cost*.7+Math.min(800,Math.max(0,gap-17))*.3}flowTick(performance.now());if(t<LQ.next||CLIP.busy||!liqMove()||MAIN().hidden||coolRest())return;const f={low:10,medium:15,high:20}[qNow],w=Math.max(1000/f,LQ.cost*4),dt=LQ.at?Math.min(.4,(t-LQ.at)/1000):0;LQ.next=t+w-4;LQ.at=t;if(!liqSeen()){LQ.at=0;return}liqSet(LQ.t+dt);look=true;LQ.drew=true}
 pref({id:'look.liquids',group:'look',label:'Moving water and lava',note:'Off keeps their picture still, which saves battery. They still flow to where they should be.',kind:'on',def:()=>!calm,get:liqMove,set:v=>osPut('liqmove',v)});
 
 /* ---------- the shared library: everything a person made or added, in one place, for every tool ----------
@@ -9115,12 +9125,13 @@ function safeLook(){limNow();const on=SAFE.lvl>0;if(ren){for(const k of['key','r
 function safeBar(){const e=$('safebar');if(!studioUp()&&!SAFE.hold)return;const b=(t,c,a,go)=>`<button data-cmd="${c}"${a?` data-a='${JSON.stringify(a)}'`:''}${go?' class="go"':''}>${t}</button>`;let h='';
  if(SAFE.lvl)h=`<p><b>Safe mode.</b> ${SAFE.first?'This project has heavy looks, so this phone opened it light':'This project closed by itself last time, so it is drawn light'}${SAFE.place?' and '+esc(placeName(SAFE.place))+' is left out':''}. Pictures save this way too. Nothing in it was lost.</p><div>${SAFE.place?b('Bring the place back','safe.place'):''}${b('Back to normal','safe.off')}</div>`;
  else if(realOver()&&SAFE.quiet!==proj?.id)h=`<p>This project has realism turned up. This ${myKind()} draws it lighter, so the page does not close.</p><div>${b('Draw it all','realism.allow',{step:Math.max(...realFix(S.scene.real))})}${b('Keep it light','safe.hide')}</div>`;
+ else if(SAFE.quiet!==proj?.id&&!COOL.try){const H=coolHeld();if(H.length)h=`<p>Realism for ${H.map(g=>RGSAY[g]).join(', and for ')} closed the page on this ${myKind()} before, so ${H.length>1?'those parts are':'that part is'} drawn on a lower step here.</p><div>${b('Try again','speed.retry')}${b('Keep it light','safe.hide')}</div>`}
  if(e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}e.hidden=!h}
 /* Drawn again with new limits. The project itself has not changed, so nothing is marked for undo */
 const safeDraw=()=>{safeLook();world.set=null;keep()};
 /* Asks before a step this device does not draw by itself. go runs after a yes */
 let heavyGo=null;function heavyAsk(n,go){const k=myKind();heavyGo=()=>{SAFE.put('limit',n);if(SAFE.lvl){SAFE.forget(proj.id);SAFE.lvl=0;if(SAFE.place)placeBack()}safeDraw();go?.();panel();safeBar()};
- $('heavyhead').textContent=`Turn realism up on this ${k}?`;$('heavymsg').textContent=`Step ${n}, ${MASTER[n-1][0]}, is hard work for a ${k}. The page can get slow or close by itself. Your project saves as you go, and if the page does close, it opens in safe mode next time.`;$('heavydlg').showModal()}
+ $('heavyhead').textContent=`Turn realism up on this ${k}?`;$('heavymsg').textContent=`Step ${n}, ${MASTER[n-1][0]}, is hard work for a ${k}. The page can get slow or close by itself. Your project saves as you go, and if the page does close, it opens in safe mode next time.${touch?' It is turned up one part at a time, so if one part is too much, only that part stays lower.':''}`;$('heavydlg').showModal()}
 function placeBack(){if(!SAFE.place)return;S.scene.set=SAFE.place;SAFE.place='';undo=[];redo=[];if(S.scene.set!=='pic:own')needTiles()}
 const safeNeed=()=>{if(!studioUp()||!proj)throw Error('The thumbnail maker is not open yet.')};
 cmd('safe.status','Says if the open project is in safe mode, what is left out, and how much realism this device draws.',()=>({safe:SAFE.lvl>0,placeLeftOut:SAFE.place,device:myKind(),realismDrawnUpTo:limNow(),crashedBefore:Object.entries(SAFE.list()).filter(([k])=>k!=='~hub').map(([id,c])=>({id,name:c.name,times:c.n}))}));
@@ -9139,7 +9150,102 @@ $('lostgo').onclick=async()=>{await saving;SAFE.again(proj.id);if(!window.__noRe
 /* The note that says what is on screen, looked at again every few seconds */
 const safeMark=()=>{if(document.hidden)return;if(SAFE.hold)return SAFE.mark(SAFE.hold,proj?.id===SAFE.hold?proj.name:'');if(studioUp()&&proj&&!MAIN().hidden)return SAFE.mark(proj.id,proj.name);if(HUB.world&&!$('hub').hidden)return SAFE.mark('~hub','');SAFE.clear()};
 setInterval(safeMark,4000);document.addEventListener('visibilitychange',safeMark);addEventListener('pageshow',safeMark);
-function hubSafe(){const d=SAFE.died,e=$('hubnote'),r=d&&d.id!=='~hub'&&SAFE.times(d.id);e.hidden=!r;if(r)e.textContent=`${d.name||'Your project'} closed by itself last time. Nothing was lost. It opens in safe mode now.`}
+function hubSafe(){const d=SAFE.died,e=$('hubnote'),r=d&&d.id!=='~hub'&&SAFE.times(d.id);e.hidden=!r;if(r){const m=/^real:([a-z]+):/.exec(d.doing||'');e.textContent=`${d.name||'Your project'} closed by itself last time${m&&RGN[m[1]]?', while realism for '+RGSAY[m[1]]+' was turned up. That part stays lower on this '+myKind():''}. Nothing was lost. It opens in safe mode now.`}}
+
+/* ---------- phones: cool and light ----------
+   Measured before this was written (software drawing, so only the shares count): on a phone one frame of the normal look spent about half its
+   time in the shadows of three lights, a quarter in the glow, and places with water, lava or fire drew ten frames a second for ever.
+   Nobody could make the page close here, so the cause on a real phone is NOT proven. What this part does about both:
+   1. LITE (a phone that picks its own quality, see app.html): a 4 tap shadow filter in place of 16 taps for each light, no shadow from the weak
+      light behind, the glow at half its size, and 30 frames a second while something moves. Still pictures and saved pictures use the same.
+   2. Rest: water, lava and fire hold still after a few seconds without a touch, so a phone that lies on the table draws nothing at all.
+   3. Draft: while the view moves on a phone, the heavy parts of realism wait (relief, corner shading, light rays, half the water mirror).
+      They are drawn again the moment it stops, and always in a saved picture.
+   4. Realism is turned up one group at a time on phones and tablets, with a note on disk that says which one. If the page closes, the next
+      start knows the group and the step, keeps that group on the last step that worked, and says so. Nothing is drawn above a step that
+      has not been drawn fine on this device, except the one group whose turn it is.
+   5. The speed report: what this device is, how it draws, how its frames went and what closed the page. Copy it and send it. */
+const COOL={drewAt:0,draft:false,relFar:900,at:performance.now(),note:'',noteAt:0,noteF:0,auto:false,try:null,held:0,chk:0,skip:'',ok:SAFE.get('realok',{}),bad:SAFE.get('realbad',{}),st:{n:0,ms:0,slow:0,worst:0,lost:0}};
+if(!COOL.ok||typeof COOL.ok!=='object')COOL.ok={};if(!COOL.bad||typeof COOL.bad!=='object')COOL.bad={};
+
+/* 1. The lighter shadow filter. three.js keeps its shader parts as text, so the 17 tap "PCF" kind is swapped for a 2 by 2 one that blends
+   between the four nearest pixels of the shadow map: edges stay smooth over one pixel of the map, for a quarter of the lookups */
+function liteShadow(){if(!LITE)return false;const C=THREE.ShaderChunk,k='shadowmap_pars_fragment',s=C[k]||'';if(C.__lite)return true;const a=s.indexOf('#if defined( SHADOWMAP_TYPE_PCF )'),b=s.indexOf('#elif defined( SHADOWMAP_TYPE_PCF_SOFT )');if(a<0||b<a||s.indexOf('float getShadow')>a)return false;
+ C[k]=s.slice(0,a)+`#if defined( SHADOWMAP_TYPE_PCF )
+			vec2 lsT = vec2( 1.0 ) / shadowMapSize;
+			vec2 lsU = shadowCoord.xy * shadowMapSize - 0.5;
+			vec2 lsF = fract( lsU );
+			lsU = ( floor( lsU ) + 0.5 ) * lsT;
+			shadow = mix( mix( texture2DCompare( shadowMap, lsU, shadowCoord.z ), texture2DCompare( shadowMap, lsU + vec2( lsT.x, 0.0 ), shadowCoord.z ), lsF.x ),
+				mix( texture2DCompare( shadowMap, lsU + vec2( 0.0, lsT.y ), shadowCoord.z ), texture2DCompare( shadowMap, lsU + lsT, shadowCoord.z ), lsF.x ), lsF.y );
+		`+s.slice(b);
+ const L='lights_fragment_begin',q='#if defined( USE_SHADOWMAP ) && ( UNROLLED_LOOP_INDEX < NUM_DIR_LIGHT_SHADOWS )';if((C[L]||'').split(q).length===2)C[L]=C[L].replace(q,q.replace('#if','#if ( UNROLLED_LOOP_INDEX != 1 ) &&')); // light 1 is the rim light
+ C.__lite=1;return true}
+
+/* Frames a second while something moves. Skipping every other frame halves the work of the graphics chip, which is what heats a phone */
+const fpsPref=()=>{const v=String(osGet('fps','auto'));return/^(auto|30|60)$/.test(v)?v:'auto'},coolFps=()=>{const v=fpsPref();return v==='auto'?LITE?30:60:+v};
+const coolSkip=(t,last)=>{const f=coolFps();return f<60&&t>last&&t-last<1000/f-5};
+pref({id:'app.fps',group:'look',label:'Frames a second while moving',note:()=>`30 keeps a phone cooler and its battery longer. 60 is smoother. Automatic is ${LITE?30:60} on this ${myKind()}. Nothing is drawn at all while the picture holds still.`,kind:'pick',opts:[['auto','Automatic'],['30','30'],['60','60']],def:'auto',get:fpsPref,set:v=>osPut('fps',v)});
+
+/* 2. Rest */
+const restPref=()=>{const v=String(osGet('rest','auto'));return/^(auto|on|off)$/.test(v)?v:'auto'},restWant=()=>{const v=restPref();return v==='on'||v==='auto'&&touch};
+const REST=8000,coolRest=()=>restWant()&&!fp.on&&performance.now()-COOL.at>REST;
+for(const e of['pointerdown','pointermove','keydown','wheel'])addEventListener(e,()=>{COOL.at=performance.now()},{passive:true,capture:true});
+pref({id:'app.rest',group:'look',label:'Water, lava and fire rest when nothing is touched',note:'They move again with the next touch, and a saved video always has them moving. Resting lets a phone cool down. Automatic does this on phones and tablets.',kind:'pick',opts:[['auto','Automatic'],['on','Always'],['off','Never']],def:'auto',get:restPref,set:v=>{osPut('rest',v);COOL.at=performance.now()}});
+
+/* 3. Draft. Called at the start of every drawn frame; ui is false for a saved picture */
+function coolDraft(ui){const d=LITE&&!!ui&&(moving||!!grab||fp.on)&&REALMAX>1&&!SAFE.lvl;COOL.draft=d;RELU.uRelFar.value=d?.001:COOL.relFar;return d}
+
+/* 4. Realism, one group at a time. The six groups are the six headings of the Realism tab */
+const RGK={Plants:'plants',Liquids:'liquids',Sky:'sky',Weather:'weather',Light:'light',Things:'things'},RGN=Object.fromEntries(Object.entries(RGK).map(([n,k])=>[k,n])),rgOf=k=>RGK[DIALS[RI[k]]?.[2]]||'things',RGSAY={plants:'plants',liquids:'water and lava',sky:'the sky',weather:'weather',light:'light and shadows',things:'block surfaces, fire and skin'};
+const realOk=g=>Math.max(limAuto(),Math.min(5,+COOL.ok[g]||0));
+/* The highest step of one dial that is drawn right now. A computer draws everything; the list of what worked is only kept on touch screens */
+function realCap(k){if(!touch)return 5;const g=rgOf(k);return COOL.try&&COOL.try.g===g?COOL.try.n:realOk(g)}
+/* The first group that the project wants higher than this device has drawn before, if it may be tried */
+function coolWant(){if(!touch||!cur||!S||SAFE.lvl||REALMAX<2)return null;const r=realFix(S.scene.real),top={};let held=0;for(const d of DIALS){const g=RGK[d[2]];top[g]=Math.max(top[g]||1,Math.min(REALMAX,+r[RI[d[0]]]))}
+ let w=null;for(const g in top){const n=top[g],ok=realOk(g),bad=+COOL.bad[g]||9;if(n<=ok)continue;if(n>=bad){held++;if(bad-1>ok&&!w)w={g,n:bad-1};continue}if(!w)w={g,n}}COOL.held=held;return w}
+/* The groups that are kept lower here because they closed the page before */
+const coolHeld=()=>{if(!touch||!S)return[];const r=realFix(S.scene.real),L=new Set;for(const d of DIALS){const g=RGK[d[2]];if(COOL.bad[g]&&Math.min(REALMAX,+r[RI[d[0]]])>=COOL.bad[g])L.add(g)}return[...L]};
+function coolTry(w){COOL.try={g:w.g,n:w.n,t:performance.now(),f:0,go:false};coolNote('real:'+w.g+':'+w.n,false);say(`Turning realism up one part at a time: ${RGSAY[w.g]}.`);
+ setTimeout(()=>{if(!COOL.try)return;COOL.try.go=true;COOL.try.t=performance.now();wake();dirty=true},150)} // the note has to be on disk before the work starts
+function coolTryTick(now){const y=COOL.try;if(!y.go)return;const ready=!rm||!!room?.ready;if(y.f<3)dirty=true; // three frames have to be drawn with the group turned up, also when nothing else changes
+
+ if(ready&&y.f>=3&&now-y.t>700){COOL.ok[y.g]=Math.max(+COOL.ok[y.g]||0,y.n);SAFE.put('realok',COOL.ok);COOL.try=null;COOL.chk=0;const w=coolWant();if(w)coolTry(w);else{COOL.auto=true;COOL.noteAt=now;COOL.noteF=0;say('Realism is turned up.');safeBar();if(tab==='Real'&&!$('body').contains(document.activeElement)){const y=$('body').scrollTop;panel();$('body').scrollTop=y}}}
+ else if(now-y.t>25000){COOL.try=null;COOL.skip=S.scene.real+REALMAX;coolNote('');wake();dirty=true}}
+
+/* A note about the heavy thing that is being done. It rides in the same small record that says a project is on screen (safe.js), so if the
+   page closes, the next start knows what it was doing. Notes that clear themselves go away after a few good frames */
+function coolNote(what,auto=true){if(COOL.try&&auto)return;COOL.note=what;COOL.auto=auto;COOL.noteAt=performance.now();COOL.noteF=0;SAFE.note(what)}
+/* Called once for every frame that was drawn while something moved or changed */
+function coolDrew(){COOL.noteF++;if(COOL.try)COOL.try.f++;const now=performance.now(),ms=now-COOL.drewAt;COOL.drewAt=now;if(moving||grab||fp.on){const s=COOL.st;if(ms>4&&ms<1500){s.n++;s.ms+=ms;if(ms>40)s.slow++;if(ms>s.worst)s.worst=ms;if(s.n>6000){s.n/=2;s.ms/=2;s.slow/=2}}}}
+/* Called once for every frame of the loop, drawn or not */
+function coolFrame(t){const now=performance.now();if(moving||grab||fp.on||walk||swing)COOL.at=now;
+ if(COOL.try)return coolTryTick(now);
+ if(COOL.note&&COOL.auto&&now-COOL.noteAt>1500&&(COOL.noteF>=3||now-COOL.noteAt>6000))coolNote('');
+ if(touch&&now-COOL.chk>300&&cur&&ready&&studioUp()&&!serHome&&!CLIP.busy){COOL.chk=now;if(S.scene.real+REALMAX!==COOL.skip){const w=coolWant();if(w)coolTry(w)}SAFE.at=coolAt()}}
+const coolAt=()=>{try{const s=S.scene;return[s.set,'realism '+Math.max(...RK.map(k=>rv(s,k))),s.blur>.5?'blur':'',s.wx&&s.wx!=='None'?s.wx:'',(S.fars?.[s.set]||[]).length?'far':'',fp.on?'creative':''].filter(Boolean).join(', ')}catch{return''}};
+cmd('speed.retry','Forgets which realism groups closed the page on this device and which ones worked, so they are tried again, one at a time.',()=>{COOL.bad={};COOL.ok={};COOL.skip='';SAFE.put('realbad',null);SAFE.put('realok',null);if(studioUp()&&cur){safeBar();COOL.chk=0}speedShow();return{forgotten:true}});
+
+/* 5. The speed report */
+const COOLV='phone speed, 23 Dec 2026';
+function speedInfo(){let chip='',mt=0;try{const own=ren?.getContext(),g=own||document.createElement('canvas').getContext('webgl'),e=g?.getExtension('WEBGL_debug_renderer_info');chip=e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):'';mt=g?.getParameter(g.MAX_TEXTURE_SIZE)||0;if(!own)g?.getExtension('WEBGL_lose_context')?.loseContext()}catch{}
+ const s=COOL.st,falls=SAFE.get('falls',[]);return{version:COOLV,device:myKind(),screen:`${screen.width} by ${screen.height}, ${devicePixelRatio} dots a point`,browser:navigator.userAgent,chip,
+  drawing:{quality:qNow,ownPick:!!qPick,light:LITE,framesASecond:coolFps(),rest:restWant(),picture:ren?`${cv.width} by ${cv.height}`:'not open yet',smoothEdges:ren&&T?T.main.samples:0,shadows:!ren?'':SAFE.lvl?'off':ren.shadowMap.type===THREE.PCFShadowMap?'light':'soft',biggestPicture:mt,sharpnessWhileMoving:Math.round(slowK*100)+'%'},
+  realism:{drawnUpTo:REALMAX,ownLimit:limAuto(),workedHere:{...COOL.ok},closedThePage:{...COOL.bad}},
+  frames:s.n?{counted:Math.round(s.n),average:+(s.ms/s.n).toFixed(1)+' ms',slow:Math.round(s.slow/s.n*100)+'%',worst:Math.round(s.worst)+' ms'}:'none yet: move the camera around for a few seconds first',
+  safeMode:SAFE.lvl,now:studioUp()&&cur?coolAt():'',lostGraphics:s.lost,
+  closedByItself:(Array.isArray(falls)?falls:[]).map(f=>({when:new Date(f.t).toISOString().slice(0,16).replace('T',' '),doing:f.doing||'drawing',with:f.at||'',safeMode:f.lvl||0}))}}
+function speedText(){const o=speedInfo(),L=['OpenedStudios speed report ('+COOLV+')',`Device: ${o.device}, ${o.screen}`,`Graphics chip: ${o.chip||'not told'}`,`Browser: ${o.browser}`,
+  `Drawing: ${o.drawing.quality}${o.drawing.light?', light drawing for phones':''}${o.drawing.ownPick?', picked by hand':''}, ${o.drawing.framesASecond} frames a second, picture ${o.drawing.picture}, smooth edges ${o.drawing.smoothEdges}, shadows ${o.drawing.shadows||'not open yet'}, sharpness while moving ${o.drawing.sharpnessWhileMoving}`,
+  `Realism: drawn up to step ${o.realism.drawnUpTo} (by itself: ${o.realism.ownLimit}). Worked here: ${Object.entries(o.realism.workedHere).map(([g,n])=>g+' '+n).join(', ')||'nothing above that yet'}. Closed the page: ${Object.entries(o.realism.closedThePage).map(([g,n])=>g+' on step '+n).join(', ')||'nothing'}`,
+  `Frames while moving: ${typeof o.frames==='string'?o.frames:`${o.frames.counted} counted, ${o.frames.average} on average, ${o.frames.slow} slow, worst ${o.frames.worst}`}`,
+  `Now: ${o.now||'the thumbnail maker is not open'}${o.safeMode?', safe mode '+o.safeMode:''}${o.lostGraphics?', lost the graphics '+o.lostGraphics+' times':''}`,
+  o.closedByItself.length?'The page closed by itself:':'The page has not closed by itself on this device.',...o.closedByItself.map(f=>`  ${f.when} UTC, while: ${f.doing}${f.with?' ('+f.with+')':''}${f.safeMode?', in safe mode':''}`)];return L.join('\n')}
+function speedShow(){const d=$('speeddlg');if(!d.open)return;$('speedtxt').textContent=speedText();$('speedmsg').textContent='';$('speedretry').hidden=!Object.keys(COOL.bad).length&&!Object.keys(COOL.ok).length}
+cmd('speed.report','Opens the speed report: what this device is, how the app draws on it, how smooth the last frames were, and what closed the page before. As a command it also gives all of it back.',({show},{by}={})=>{if(by==='person'||show){const d=$('speeddlg');if(!d.open)d.showModal();speedShow()}return speedInfo()},'show');
+cmd('speed.copy','Copies the speed report as text, to send to whoever helps you.',async()=>{const t=speedText();let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch{try{const r=document.createRange();r.selectNodeContents($('speedtxt'));const s=getSelection();s.removeAllRanges();s.addRange(r);ok=document.execCommand('copy')}catch{}}if($('speeddlg').open)$('speedmsg').textContent=ok?'Copied.':'Could not copy by itself. Hold a finger on the text and pick Copy.';return{copied:ok,text:t}});
+$('speeddlg').querySelector('.shut').onclick=()=>$('speeddlg').close();
+$('view').addEventListener('webglcontextlost',()=>{COOL.st.lost++});
 
 /* ---------- keys: every shortcut can be changed ---------- */
 const go=t=>()=>{tab=t;panel();$('body').scrollTop=0},nudge=(k,v,lo,hi)=>()=>{mark();S.cam[k]=k==='az'?((S.cam[k]+v+540)%360)-180:Math.max(lo,Math.min(hi,S.cam[k]+v));all()};
@@ -9171,7 +9277,7 @@ const SIDES=[512,1024,1280,1920,2048,3840],LIMITS=[[0,'No limit'],[.25,'256 KB']
 const toBlob=(c,t,q)=>new Promise(r=>c.toBlob(r,t,q));
 async function picture(){ // draws at full size, then lowers JPG quality or pixels until the file fits
  const s=S.scene,ar=+s.ar,n=Math.max(64,Math.min(+s.size||2048,ren.capabilities.maxTextureSize,phone?4096:8192)),w=Math.round(ar>=1?n:n*ar),h=Math.round(ar>=1?n/ar:n),cap=s.maxMB>0?s.maxMB*1e6*.995:Infinity;
- snap();try{await document.fonts.ready}catch{}ren.shadowMap.needsUpdate=true;draw(w,h);const full=document.createElement('canvas');full.width=w;full.height=h;full.getContext('2d').drawImage(cv,0,0);dirty=true;
+ snap();try{await document.fonts.ready}catch{}if(touch){coolNote('saving a picture, '+w+' by '+h);await new Promise(r=>setTimeout(r,40))}ren.shadowMap.needsUpdate=true;draw(w,h);const full=document.createElement('canvas');full.width=w;full.height=h;full.getContext('2d').drawImage(cv,0,0);dirty=true;
  const at=k=>{if(k===1)return full;let c=full;const W=Math.max(16,Math.round(w*k)),H=Math.max(16,Math.round(h*k));for(;;){const a=Math.max(W,Math.ceil(c.width/2)),b=Math.max(H,Math.ceil(c.height/2)),d=document.createElement('canvas');d.width=a;d.height=b;const x=d.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,0,0,a,b);c=d;if(a===W&&b===H)return c}};
  const out=(b,c,jpg)=>({blob:b,w:c.width,h:c.height,jpg,fits:b.size<=cap});
  const png=async()=>{let k=1,c=full,b=await toBlob(c,'image/png');for(let i=0;b&&b.size>cap&&i<8&&c.width>16&&c.height>16;i++){k*=Math.min(.94,Math.sqrt(cap/b.size)*.97);c=at(k);b=await toBlob(c,'image/png')}return b&&out(b,c,false)};
