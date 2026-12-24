@@ -743,11 +743,14 @@ const SAFE={key:'openedstudios-',lvl:0,first:false,place:'',thumb:'',died:null,s
  note(what){this.doing=String(what||'').slice(0,60);const l=this.get('live',null);if(l&&l.tab===this.tab&&!document.hidden)this.put('live',{...l,doing:this.doing,at:this.at,t:Date.now()})},
  /* The page closed by itself: keep what it was doing, for the speed report, and if it was turning a realism group up, remember the step */
  log(l){let F=this.get('falls',[]);if(!Array.isArray(F))F=[];F.push({t:+l.t||Date.now(),doing:String(l.doing||(l.id==='~hub'?'the start screen world':'')).slice(0,60),at:String(l.at||'').slice(0,90),lvl:+l.lvl||0});this.put('falls',F.slice(-10));
-  const m=/^real:([a-z]+):([2-5])$/.exec(l.doing||'');if(m){let b=this.get('realbad',{});if(!b||typeof b!=='object'||Array.isArray(b))b={};b[m[1]]=Math.min(+b[m[1]]||9,+m[2]);this.put('realbad',b)}},
+  const m=/^real:([a-z]+):([2-5])$/.exec(l.doing||'');if(m){let b=this.get('realbad',{});if(!b||typeof b!=='object'||Array.isArray(b))b={};b[m[1]]=Math.min(+b[m[1]]||9,+m[2]);this.put('realbad',b)}
+  /* an outdoor place was opening one part at a time (cool.js, part 6): leave that part out here from now on, or make the land one ring smaller. Closing right after it was all open (after) makes the land smaller too. The first steps (make, paint, pics, shapes, map, land1) can not be stepped around */
+  const p=/ @([a-z]+)([123])?$/.exec(l.doing||'');if(!p||!/^place /.test(l.doing))return'';let P=this.get('partbad',{});if(!P||typeof P!=='object'||Array.isArray(P))P={};const k=p[1],far=Math.max(1,Math.min(3,+P.land||3));let did='';
+  if(k==='land'&&+p[2]>1){P.land=Math.min(far,+p[2]-1);did='land'}else if(k==='after'&&far>1){P.land=far-1;did='land'}else if(/^(sky|sun|clouds|liquids|far|glow|flow)$/.test(k)){P[k]=1;did=k}if(did)this.put('partbad',P);return did},
  clear(){const l=this.get('live',null);if(!l||l.tab===this.tab)this.put('live',null)},
  begin(){try{this.tab=sessionStorage.getItem(this.key+'tab')||'';if(!this.tab)sessionStorage.setItem(this.key+'tab',this.tab=Math.random().toString(36).slice(2));this.reopen=sessionStorage.getItem(this.key+'reopen')||'';sessionStorage.removeItem(this.key+'reopen')}catch{}
-  const l=this.get('live',null);if(l&&l.id&&(touch||l.tab===this.tab||Date.now()-l.t>9000)){this.died={id:l.id,name:l.name,doing:l.doing||''};this.log(l);this.fell(l.id,l.name);if(l.lvl&&this.times(l.id)<2)this.fell(l.id,l.name);this.put('live',null)} // on a computer a second window can have its own project open, so a fresh note from another tab is left alone
-  this.soft=!!this.died||!!this.reopen&&this.times(this.reopen)>0},
+  const l=this.get('live',null);if(l&&l.id&&(touch||l.tab===this.tab||Date.now()-l.t>9000)){this.died={id:l.id,name:l.name,doing:l.doing||''};let part=this.log(l);if(part&&Object.keys(this.get('partbad',{})||{}).length>3)part='';this.died.part=part;if(!part){this.fell(l.id,l.name);if(l.lvl&&this.times(l.id)<2)this.fell(l.id,l.name)}this.put('live',null)} // on a computer a second window can have its own project open, so a fresh note from another tab is left alone
+  this.soft=!!this.died&&!this.died.part||!!this.reopen&&this.times(this.reopen)>0},
  again(id){try{sessionStorage.setItem(this.key+'reopen',id)}catch{}}};
 SAFE.begin();
 let REALMAX=5;const limAuto=()=>phone?1:tablet?qNow==='low'?1:3:5,limPick=()=>{const v=+SAFE.get('limit',0);return v>=1&&v<=5?Math.round(v):0},limNow=()=>REALMAX=SAFE.lvl?1:limPick()||limAuto();
@@ -758,8 +761,8 @@ let qual='auto';try{qual=localStorage.getItem(KEY+'-quality')||'auto'}catch{}
 const guess=()=>{let g='';try{const c=document.createElement('canvas').getContext('webgl'),e=c.getExtension('WEBGL_debug_renderer_info');g=e?c.getParameter(e.UNMASKED_RENDERER_WEBGL):'';c.getExtension('WEBGL_lose_context')?.loseContext()}catch{}const mem=navigator.deviceMemory||8,cpu=navigator.hardwareConcurrency||8;if(/llvmpipe|Basic Render|Mali-(4|T)|Adreno \(TM\) [2-5]\d\d|PowerVR|HD Graphics( [2-5]\d\d\d?)?\b/i.test(g)||mem<=3||cpu<=2)return'low';return touch||mem<=4||cpu<=4||/Intel|UHD|Iris/i.test(g)?'medium':'high'};
 /* A phone starts on Fast, but keeps the sharpness and the lamps it had. After a crash everything starts on Fast */
 const qPick=qual!=='auto'&&QUAL[qual],qNow=SAFE.soft||phone&&!qPick?'low':qPick?qual:guess(),Q_=phone&&!qPick&&!SAFE.soft?{...QUAL.low,tile:32,lamps:4,dpr:1.5,wx:.5,msaa:4}:QUAL[qNow];limNow();
-/* A phone that picks its own quality draws light: cheaper shadows, a smaller glow and fewer frames a second (see cool.js). A computer never does */
-const LITE=phone&&!qPick;
+/* A phone that picks its own quality, or has the lowest one picked by hand, draws light: cheaper shadows, a smaller glow and fewer frames a second (see cool.js). A computer never does */
+const LITE=phone&&(!qPick||qual==='low');
 let ren,scene,cam,rig={pick:[]},world={},lights={},floor,dust,T;
 const litM=()=>new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:0,fog:false,side:THREE.DoubleSide,shadowSide:THREE.DoubleSide});
 function setup(){
@@ -1952,14 +1955,14 @@ function vox(R0){
   torch(x,y,z,p){put(x,y,z,':torch');g.lamp(x,y+.8,z,WARM,p,kOf(x,y,z))},rod(x,y,z){put(x,y,z,':end_rod');g.lamp(x,y+.6,z,'#f3e6ff',.6,kOf(x,y,z))}};
  R0.make(g);
  if(R0.open&&!R0.world){const m=(v,a,b)=>{const n=b-a+1,q=((v-a)%(2*n)+2*n)%(2*n);return a+(q<n?q:2*n-1-q)};for(let x=-46;x<=46;x++)for(let z=-46;z<=46;z++)if(x*x+z*z<2100&&!M.has(kOf(x,-1,z))){const n=M.get(kOf(m(x,x0+1,x1-1),-1,m(z,z0+1,z1-1)));if(n&&!info(recOf(n).n).glow)M.set(kOf(x,-1,z),n)}} // open places: the ground carries on past the edge
- const chunks=new Map(),dug=new Set(),group=new THREE.Group(),cKey=(x,z)=>(x+512>>4)*256+(z+512>>4),of=(x,z)=>{const k=cKey(x,z);let c=chunks.get(k);if(!c)chunks.set(k,c={cells:new Set,mesh:[],k});return c};
+ const chunks=new Map(),dug=new Set(),group=new THREE.Group(),cKey=(x,z)=>(x+512>>4)*256+(z+512>>4),of=(x,z)=>{const k=cKey(x,z);let c=chunks.get(k);if(!c)chunks.set(k,c={cells:new Set,mesh:[],k,r:R0.world&&!R0.model?Math.min(3,Math.max(1,Math.ceil(Math.max(Math.abs((x+512>>4)*16-504),Math.abs((z+512>>4)*16-504))/16))):0});return c};
  for(const k of M.keys())of(Math.floor(k/1048576)-512,k%1024-512).cells.add(k);for(const k of ex.keys())of(Math.floor(k/1048576)-512,k%1024-512).cells.add(k);
  const at=(x,y,z)=>{const v=M.get(kOf(x,y,z));return v?typeof v==='string'?v:v.n:undefined},solid=(x,y,z)=>{const n=at(x,y,z);if(!n)return false;const i=info(n);return i.full&&!i.cut&&!i.soft&&!i.lq&&!(nat.log>1&&LOGGY.test(n)&&treeLog(me,kOf(x,y,z)))};
  const open=(x,y,z,f)=>!(x<x0||x>x1||y<y0||y>y1+(R0.open?3:0)||z<z0||z>z1)||(R0.shell&&f===2&&y===0&&z>z1&&z<z1+16&&x>=x0-7&&x<=x1+7)||(R0.open&&!R0.world&&y>=0)||dug.has(kOf(x,y,z)), // is the side that looks onto this spot drawn?
   mine=k=>edited.has(k)&&edited.get(k)===undefined&&!ex.has(k); // a block the person put where nothing was: every side is drawn, wherever it stands, so it can't turn into a ghost
  const nbOf=(x,y,z,r)=>(a,b,c)=>{for(let i=0;i<r;i++)[a,c]=[-c,a];const v=M.get(kOf(x+a,y+b,z+c));if(!v)return null;const q=recOf(v);return{o:info(q.n),r:q}};
  const pieces=(x,y,z,r,o)=>{const turned=/^(chain|fence|wall|pane|chorus)$/.test(o.shape)?0:r.r;return[SHAPE[o.shape](o,r,nbOf(x,y,z,turned)),turned]};
- function mesh(c){for(const m of c.mesh){group.remove(m);m.geometry.dispose();if(m.userData.text){m.material.map.dispose();m.material.dispose()}}c.mesh=[];const out={lit:[[],[],[]],glow:[[],[],[]],soft:[[],[],[]],shiny:[[],[],[]],water:[[],[],[]],lava:[[],[],[]],flame:[[],[],[]],fine:[[],[],[]],lqw:[[],[],[]],lql:[[],[],[]]},signs=[];let fine=false;
+ function mesh(c){c.done=1;for(const m of c.mesh){group.remove(m);m.geometry.dispose();if(m.userData.text){m.material.map.dispose();m.material.dispose()}}c.mesh=[];const out={lit:[[],[],[]],glow:[[],[],[]],soft:[[],[],[]],shiny:[[],[],[]],water:[[],[],[]],lava:[[],[],[]],flame:[[],[],[]],fine:[[],[],[]],lqw:[[],[],[]],lql:[[],[],[]]},signs=[];let fine=false;
   const w=1/COLS_,IN=.004,push=(o,p,uv,tex,sh,flip)=>{const i=slot(tex),a=i%COLS_,b=i/COLS_|0,cu=(uv[0][0]+uv[1][0]+uv[2][0]+uv[3][0])/4,cv=(uv[0][1]+uv[1][1]+uv[2][1]+uv[3][1])/4;for(const n of flip?[1,2,3,1,3,0]:[0,1,2,0,2,3]){o[0].push(p[n][0],p[n][1],p[n][2]);const u=uv[n][0],v=uv[n][1];o[1].push((a+(u+(cu>u?IN:cu<u?-IN:0))/16)*w,1-(b+(v+(cv>v?IN:cv<v?-IN:0))/16)/ROWS_);   // pulled in by a hair, so a pixel on the very edge of a face never reads the next picture on the sheet
    const s=typeof sh==='number'?sh:sh[n];if(s.length)o[2].push(s[0],s[1],s[2]);else o[2].push(s,s,s)}},e=.04,
    corners=([a,b,c,d],rot)=>{const f=a<c?e:-e,g=b<d?e:-e,q=[[a+f,d-g],[c-f,d-g],[c-f,b+g],[a+f,b+g]];return rot?[q[3],q[0],q[1],q[2]]:q};
@@ -1980,13 +1983,15 @@ function vox(R0){
     push(nat.water&&o.t[0]==='water_still'&&f===2?(R0.wl||=new Map).set(y+h,(R0.wl.get(y+h)||0)+1)&&out.water:lava&&nat.lava?out.lava:o.soft?out.soft:o.glow?out.glow:nat.shine&&!o.cut&&(SHINY.test(tx)||SHINY.test(r.n.replace(/^:/,'')))?out.shiny:out.lit,p,o.front&&a_===1?topTurn(corners([0,0,16,16]),f,r.r||0,o.north):corners([0,0,16,16],rot),nat.grass>1&&tx==='grass_top'&&tiles.slots.has('~lawn')?'~lawn':tx,ao,!o.glow&&ao[0]+ao[2]<ao[1]+ao[3])}
    if(isLeaf&&nat.leaf>1){let outS=false;for(const D_ of DIRS){const w=at(x+D_[0],y+D_[1],z+D_[2]);if(!w||!LEAFY.test(w)&&!info(w).full){outS=true;break}}if(outS){fine=true;for(const q of bushPieces(nat.leaf,o,x,y,z))el(q,x,y,z,0,o);fine=false}}}
   for(const t in out){const o=out[t];if(!o[0].length)continue;const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(o[0],3));q.setAttribute('uv',new THREE.Float32BufferAttribute(o[1],2));q.setAttribute('color',new THREE.Float32BufferAttribute(o[2],3));q.computeVertexNormals();
-   const m=new THREE.Mesh(q,t==='lqw'?nat.water?waterMat():liqMats()[0].m:t==='lql'?nat.lava?lavaMat():liqMats()[1].m:t==='water'?waterMat():t==='lava'?lavaMat():t==='flame'?flameMat():roomMat[t==='fine'?'lit':t]);m.userData.fine=t==='fine';m.receiveShadow=t==='lit'||t==='shiny'||t==='fine';m.castShadow=m.receiveShadow&&!!R0.world;if(t==='soft'||t==='water'||t==='lqw')m.renderOrder=t==='lqw'?3:2;if(t[1]==='q'){m.userData.liq=t==='lqw'?1:2;m.receiveShadow=t==='lqw'&&!nat.water}if(t==='flame')m.renderOrder=6;group.add(m);c.mesh.push(m)}
-  for(const s of signs){const m=signText(...s);group.add(m);c.mesh.push(m)}}
+   const m=new THREE.Mesh(q,t==='lqw'?nat.water?waterMat():liqMats()[0].m:t==='lql'?nat.lava?lavaMat():liqMats()[1].m:t==='water'?waterMat():t==='lava'?lavaMat():t==='flame'?flameMat():roomMat[t==='fine'?'lit':t]);m.userData.fine=t==='fine';m.receiveShadow=t==='lit'||t==='shiny'||t==='fine';m.castShadow=m.receiveShadow&&!!R0.world;if(t==='soft'||t==='water'||t==='lqw')m.renderOrder=t==='lqw'?3:2;if(t[1]==='q'){m.userData.liq=t==='lqw'?1:2;m.receiveShadow=t==='lqw'&&!nat.water}if(t==='flame')m.renderOrder=6;m.userData.kind=t;m.userData.ring=c.r;group.add(m);c.mesh.push(m)}
+  for(const s of signs){const m=signText(...s);m.userData.ring=c.r;group.add(m);c.mesh.push(m)}}
  const need=new Set,names=k=>{const v=M.get(k);if(v){const r=recOf(v),o=info(r.n);if(/^(chest|bed|sign|hsign|banner|shulker)$/.test(o.shape)){if(o.shape==='chest')for(const t of chestAll(o))need.add(t)}else for(const t of[...o.t,o.front,...o.sides||[]])if(t)need.add(t);if(!o.full){const[E]=pieces(...unK(k),r,o);for(const q of E)for(const t of Array.isArray(q.t)?q.t:[q.t])need.add(t)}}if(ex.has(k))for(const[kind,...a]of ex.get(k))for(const t of kind==='box'?a[2]:kind==='part'?[a[6]]:[a[3]])need.add(t)};
  const seen=new Set;for(const[k,v]of M){const n=typeof v==='string'?v:null;if(n&&seen.has(n))continue;if(n)seen.add(n);names(k)}for(const k of ex.keys())names(k);
  const cols=new Map,edited=new Map,spans={get(q){let L_=cols.get(q);if(L_)return L_;const[x,z]=q.split(',').map(Number);L_=[];for(let y=-17;y<=62;y++){const v=M.get(kOf(x,y,z));if(!v)continue;const r=recOf(v),h=heightOf(info(r.n),r);if(h)L_.push([y+h[0],y+h[1]])}if(exs.has(q)&&![...edited.keys()].some(k=>{const[a,,c]=unK(k);return a===x&&c===z&&ex.has(k)}))L_.push(...exs.get(q));cols.set(q,L_);return L_}};
  const me={group,lamps,spans,flat,b:R0.b,h:g.h,at,M,ex,dug,edited,need:[...need],chunks,open,solid,pieces,
-  draw(){R0.wl=null;for(const c of chunks.values())mesh(c);if(R0.wl)me.wy=[...R0.wl].sort((a,b)=>b[1]-a[1])[0][0]},
+  draw(){R0.wl=null;const far=R0.world&&!R0.model?landNow():3;for(const c of chunks.values())if(c.r<=far)mesh(c);if(R0.wl)me.wy=[...R0.wl].sort((a,b)=>b[1]-a[1])[0][0]},
+  /* makes up to n pieces of land of ring r that are not made yet, and says how many are left (cool.js, part 6) */
+  ring(r,n){let left=0;for(const c of chunks.values())if(c.r===r&&!c.done){if(n-->0)mesh(c);else left++}if(R0.wl)me.wy=[...R0.wl].sort((a,b)=>b[1]-a[1])[0][0];return left},
   flow:null,flowPut(L_){ // [[spot, flow or null]]: puts these in and redraws the pieces they touch
    const ch=new Set;me.flow||=new Map;for(const[k,v]of L_){const[x,,z]=unK(k),c=of(x,z);if(v){me.flow.set(k,v);(c.fl||=new Set).add(k)}else{me.flow.delete(k);c.fl?.delete(k)}for(const a of[-1,0,1])for(const b of[-1,0,1])ch.add(cKey(x+a,z+b))}
    if(me.ready)for(const k of ch){const c=chunks.get(k);if(c)mesh(c)}},
@@ -2078,10 +2083,10 @@ const ROOMS={
 
 let rm=null,roomMat,pics={},own=null,room=null;const env={dir:{value:new THREE.Vector3},hemi:{value:1},up:{value:new THREE.Color},low:{value:new THREE.Color},tint:{value:new THREE.Color},cdir:{value:new THREE.Vector3(1,1,0)},chemi:{value:0},flat:{value:0},lvl:{value:1},worn:{value:0},wet:{value:0},wetC:{value:new THREE.Color},snow:{value:0},skin:{value:1},fogR:{value:1},fogY:{value:0},fogSun:{value:new THREE.Vector3(0,1,0)},fogSunC:{value:new THREE.Color(0,0,0)}};
 const defOfScene=set=>{const[k,n]=set.split(':');return k==='room'?ROOMS[n]:k==='pic'?BACKS[n]:null};
-function buildRoom(set){if(set&&set!=='plain')coolNote('place '+set);
+function buildRoom(set){COOL.open=null;if(set&&set!=='plain')coolNote('place '+set);
  for(const g of[rm,world.sky])if(g){g.parent.remove(g);g.traverse(o=>{o.geometry?.dispose();if(o.userData.own){o.material.map?.dispose();o.material.dispose()}})}rm=null;room=null;world.sky=null;world.def=null;
- for(const p of lights.lamps)p.userData.p=0;let o=defOfScene(set);if(!o||!tiles)return;const w=set.startsWith('pic:'),z=S.scene,K=BACKS[z.sky],same=(v,on,was)=>v==='on'?was||on:v==='off'?undefined:was;const alter=q=>{const k=K?{...q,...Object.fromEntries(['sky','sun','amb','body','stars','cloud','end','low'].map(n=>[n,K[n]])),fog:[K.fog[0],q.fog?.[1]||K.fog[1],q.fog?.[2]||K.fog[2]]}:{...q};k.cloud=same(z.clouds,'#ffffff',k.cloud);k.stars=same(z.stars,1,k.stars);if(z.body)k.body=z.body==='none'?undefined:z.body;return k};if(w)o=alter(o);world.def=o;
- room=vox({nat:natOf(),...(w?{b:[-46,-16,-46,46,60,46],world:1,open:1,make:o.make,wood:/Village|Castle/.test(set),opt:{hills:Math.round(z.hills/10)*10,trees:z.trees,plants:z.plants,ground:z.ground||null}}:o)});room.set=set;room.world=w;room.b=w?[-16,0,-16,16,60,16]:o.b;rm=room.group;rm.scale.setScalar(U);scene.add(rm);room.txt='';room.map=new Map;room.def=w?(o.lamps||[]).map(l=>[...l,o.lampC||'#ff6a1c',o.lampC?1:1.6]):[];const me=room;syncBuild(true);useTex(me.need).then(()=>{if(room!==me)return;if(rv(z,'grass')>1)lawnTile();me.draw();me.ready=true;drawBar();mapBase();ren.shadowMap.needsUpdate=true;dirty=true;moving=true;drawMap();if(tiles.fail)say('Some textures could not load. Check your internet, then pick it again.');tiles.fail=false});const k=w?o:o.sky?alter(BACKS[o.sky]):null;world.real=false;if(k)world.sky=paintSky(k,w);world.sun=k;
+ for(const p of lights.lamps)p.userData.p=0;let o=defOfScene(set);if(!o||!tiles)return;const w=set.startsWith('pic:'),z=S.scene,K=BACKS[z.sky],same=(v,on,was)=>v==='on'?was||on:v==='off'?undefined:was;const alter=q=>{const k=K?{...q,...Object.fromEntries(['sky','sun','amb','body','stars','cloud','end','low'].map(n=>[n,K[n]])),fog:[K.fog[0],q.fog?.[1]||K.fog[1],q.fog?.[2]||K.fog[2]]}:{...q};k.cloud=same(z.clouds,'#ffffff',k.cloud);k.stars=same(z.stars,1,k.stars);if(z.body)k.body=z.body==='none'?undefined:z.body;return k};if(w)o=alter(o);world.def=o;coolOpen(set,w);
+ room=vox({nat:natOf(),...(w?{b:[-46,-16,-46,46,60,46],world:1,open:1,make:o.make,wood:/Village|Castle/.test(set),opt:{hills:Math.round(z.hills/10)*10,trees:z.trees,plants:z.plants,ground:z.ground||null}}:o)});room.set=set;room.world=w;room.b=w?[-16,0,-16,16,60,16]:o.b;rm=room.group;rm.scale.setScalar(U);scene.add(rm);room.txt='';room.map=new Map;room.def=w?(o.lamps||[]).map(l=>[...l,o.lampC||'#ff6a1c',o.lampC?1:1.6]):[];const me=room;syncBuild(true);useTex(me.need).then(()=>{if(room!==me)return;coolStage('shapes');if(rv(z,'grass')>1)lawnTile();me.draw();me.ready=true;coolStage('map');drawBar();mapBase();ren.shadowMap.needsUpdate=true;dirty=true;moving=true;drawMap();coolStage('go');if(tiles.fail)say('Some textures could not load. Check your internet, then pick it again.');tiles.fail=false});const k=w?o:o.sky?alter(BACKS[o.sky]):null;world.real=false;coolStage('paint');if(k)world.sky=paintSky(k,w);world.sun=k;coolStage('pics');
 }
 /* What the person built. It is kept as text: x,y,z,block,turn,state,words | ... */
 const readBuild=t=>{const m=new Map;if(t)for(const q of t.split('|')){const[x,y,z,n,r,f,w]=q.split(',');m.set(kOf(+x,+y,+z),n?{n,r:+r||0,f:+f||0,x:w?decodeURIComponent(w):undefined}:null)}return m};
@@ -2861,7 +2866,7 @@ function apply(X=D){ // state to scene
  {const o=world.def,w=room?.world,a=w?new THREE.Color(o.amb[0]).multiplyScalar(o.amb[2]):null;env.flat.value=s.fx?0:1;env.lvl.value=s.fx?1:w?Math.max(.12,Math.min(1,(a.r+a.g+a.b)/3*.95)):rm?.5:.85}
  const wt=WEATHER[s.wx],wf=wt?.fog,wk=s.wxF/100;floor.visible=s.floor&&!s.clear&&!rm;
  if(rm){const o=world.def,w=room.world,f=scene.fog,t=s.turn*R,p=Math.cos(t),q=Math.sin(t);rm.visible=!s.clear;const fg=farSync(s);rm.rotation.y=t;rm.position.set(-(s.px*p+s.pz*q)*U,-s.py*U,-(-s.px*q+s.pz*p)*U);
-  if(w){f.color.set(o.fog[0]);f.near=Math.max(c.dist*.7,o.fog[1]*U)*Math.pow(2,(50-s.fog)/30);f.far=Math.max(o.fog[2]*U,c.dist*1.6)*Math.pow(2,(50-s.fog)/30);if(fg){f.near=Math.max(f.near,90*U*Math.pow(2,(50-s.fog)/30));f.far=Math.max(f.far,430*U*Math.pow(2,(50-s.fog)/30))}else if(LITE&&farWant()){f.near*=.7;f.far*=.86}}else{f.color.set(o.fog);f.near=c.dist;f.far=c.dist+U*o.far*Math.pow(2,(50-s.fog)/25)}
+  if(w){f.color.set(o.fog[0]);f.near=Math.max(c.dist*.7,o.fog[1]*U)*Math.pow(2,(50-s.fog)/30);f.far=Math.max(o.fog[2]*U,c.dist*1.6)*Math.pow(2,(50-s.fog)/30);if(fg){f.near=Math.max(f.near,90*U*Math.pow(2,(50-s.fog)/30));f.far=Math.max(f.far,430*U*Math.pow(2,(50-s.fog)/30))}else if(LITE&&farWant()){f.near*=.7;f.far*=.86}if(landMax()<3){f.far=Math.min(f.far,c.dist+landMax()*16*U);f.near=Math.min(f.near,f.far*.45)}}else{f.color.set(o.fog);f.near=c.dist;f.far=c.dist+U*o.far*Math.pow(2,(50-s.fog)/25)}
   if(s.skyOn&&w)f.color.set(s.skyB);if(wf&&wk>0&&(w||o.sky)){f.color.lerp(new THREE.Color(wf[0]),Math.min(1,.35+wf[2])*Math.min(1,wk));f.far=Math.min(f.far,Math.max(c.dist*1.05+wf[1]*U/Math.max(.2,wk),wf[1]*U/Math.max(.2,wk)));f.near=Math.min(f.near,c.dist*.8+f.far*.1)}
   const dk=1-(1-(wt?.dark??1))*Math.min(1,s.wxA/100);env.tint.value.set(s.bt).multiplyScalar(w||o.sky?s.bb/100*(w?dk:Math.sqrt(dk)):s.bb/100);
   env.dir.value.set(w?0:s.shade/100,w?0:s.shade/100,1);env.hemi.value=w?0:1;env.up.value.set(w?o.amb[0]:'#000');env.low.value.set(w?o.amb[1]:'#000');if(w){env.up.value.multiplyScalar(o.amb[2]);env.low.value.multiplyScalar(o.amb[2])}
@@ -2941,10 +2946,11 @@ function pass(m,to){T.q.material=m;ren.setRenderTarget(to);ren.render(T.scene,T.
 /* How many samples this graphics chip can really give the kind of picture we draw into. Asked once */
 let msMax=-1;const msCap=n=>{if(msMax<0){msMax=0;try{const g=ren.getContext();if(ren.capabilities.isWebGL2&&g.getExtension('EXT_color_buffer_float')){const a=g.getInternalformatParameter(g.RENDERBUFFER,g.RGBA16F,g.SAMPLES);msMax=a&&a.length?Math.max(...a):0}}catch{}}return Math.min(n,msMax)};
 const edges=(w,h,ui)=>msCap(SAFE.lvl?0:phone&&!ui?w*h>5e6?0:w*h>1.5e6?2:4:Q_.msaa);
-function draw(w,h,ui){farLook(!!ui);const dr=coolDraft(ui);{const n=edges(w,h,ui);if(T.main.samples!==n){T.main.samples=n;T.main.dispose()}}if(world.ghost&&!ui)world.ghost.visible=false;world.mark.visible=!!ui&&!!rm&&!fp.on&&tab==='Move'&&!D.scene.clear;
+function draw(w,h,ui){const H=coolHide(ui);try{return drawAll(w,h,ui)}finally{coolShow(H)}}
+function drawAll(w,h,ui){farLook(!!ui);const dr=coolDraft(ui);{const n=edges(w,h,ui);if(T.main.samples!==n){T.main.samples=n;T.main.dispose()}}if(world.ghost&&!ui)world.ghost.visible=false;world.mark.visible=!!ui&&!!rm&&!fp.on&&tab==='Move'&&!D.scene.clear;
  ren.setPixelRatio(1);ren.setSize(w,h,false);T.main.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();mirrorPass(w,h);
  T.bright.uniforms.lo.value=D.light.glow>0?.6:1.12;ren.setClearColor(0,0);ren.setRenderTarget(T.main);ren.clear();CUT.value=T.main.samples>0?1:0;VIEWH.value=h;ren.render(scene,cam);CUT.value=0;
- const lit=!D.scene.fx?0:Math.max(D.light.glow/100*.7,rm&&rm.visible?(room.world?.22:.4):0);let src=T.main;const BK=LITE?2:1;if(lit)T.b.forEach(([a,b],i)=>{if(!i){T.bright.uniforms.t.value=src.texture;pass(T.bright,b);src=b}
+ const lit=!D.scene.fx||!partOn('glow')?0:Math.max(D.light.glow/100*.7,rm&&rm.visible?(room.world?.22:.4):0);let src=T.main;const BK=LITE?2:1;if(lit)T.b.forEach(([a,b],i)=>{if(!i){T.bright.uniforms.t.value=src.texture;pass(T.bright,b);src=b}
   const u=T.blur.uniforms;u.t.value=src.texture;u.d.value.set(1.4/(a.width*BK)*h/w,0);pass(T.blur,a);u.t.value=a.texture;u.d.value.set(0,1.4/(a.width*BK));
   pass(T.blur,b);src=b});
  const u=T.mix.uniforms,l=D.light,s=D.scene;u.t.value=T.main.texture;T.b.forEach((b,i)=>u['b'+i].value=b[1].texture);
@@ -2955,7 +2961,7 @@ function draw(w,h,ui){farLook(!!ui);const dr=coolDraft(ui);{const n=edges(w,h,ui
    if(ray){const p=st.clone().multiplyScalar(4000).add(cam.position).project(cam);u.sp.value.set(p.x*.5+.5,p.y*.5+.5);u.sc.value.set(world.sun.sun?.[0]||'#fff')}
    if(RX.ao>0){T.aot.setSize(a,b);const v=T.ao.uniforms;v.dp.value=T.geo.depthTexture;v.cn.value=cam.near;v.cf.value=cam.far;v.tn.value.set(Math.tan(cam.fov*R/2)*w/h,Math.tan(cam.fov*R/2));pass(T.ao,T.aot);u.aot.value=T.aot.texture;u.apx.value.set(1/a,1/b)}}}
  u.dk.value=l.dark/100*.98;edgePass(w,h,ui);
- u.bg.value.set(E?'#000':l.bg);u.bg2.value.set(E?'#000':l.bg2);u.mist.value=l.mist/100;u.vig.value=s.vig/100;u.grain.value=s.grain/100;u.bloom.value=!s.fx?0:Math.max(l.glow/100*.7,rm&&rm.visible?(room.world?.22:.4):0);u.clear.value=s.clear?1:0;u.ar.value=w/h;
+ u.bg.value.set(E?'#000':l.bg);u.bg2.value.set(E?'#000':l.bg2);u.mist.value=l.mist/100;u.vig.value=s.vig/100;u.grain.value=s.grain/100;u.bloom.value=!s.fx||!partOn('glow')?0:Math.max(l.glow/100*.7,rm&&rm.visible?(room.world?.22:.4):0);u.clear.value=s.clear?1:0;u.ar.value=w/h;
  {const k=D.look,need=k.line>0||D.layers.some(q=>q.behind);u.hasM.value=need?1:0;u.line.value=fp.on?0:k.line/1000;filmPut(u,k);const c=parseInt(k.lineC.slice(1),16);u.lineC.value.set((c>>16)/255,(c>>8&255)/255,(c&255)/255);
   overlay(w,h);u.hasA.value=over.a&&!fp.on?1:0;u.hasB.value=over.b&&!fp.on?1:0;u.la.value=over.a;u.lb.value=over.b}
  const on=T.shots||!fp.on&&!SAFE.lvl&&lensOn(D.lens);u.lens.value=on?1:0;if(!on)return pass(T.mix,null);T.out.setSize(w,h);pass(T.mix,T.out);if(!T.shots)lensPass(w,h,D.lens)}
@@ -3494,7 +3500,7 @@ function shine(s){const m=roomMat.shiny;if(!m)return;const N_=realNums(s),sf=s.f
  const o=world.sun;if(o?.amb){const am=new THREE.Color(o.amb[0]).multiplyScalar(Math.min(1.25,o.amb[2]*.42));waterU.deep.value.set(o.amb[1]).lerp(new THREE.Color('#0b3a5a'),.7).multiplyScalar(Math.min(.8,o.amb[2]*.35));waterU.shal.value.set('#3f76e4').multiply(am);waterU.skyC.value.set(o.sky?.[1]||'#9fc4ff').lerp(new THREE.Color(o.sky?.[0]||'#9fc4ff'),.4);waterU.sunC.value.set(o.sun?.[0]||'#fff').multiplyScalar(lights.sun.intensity>0?1:0);waterU.sunD.value.copy(sunDir())}
  if(scene.fog){waterU.fogC.value.copy(scene.fog.color);waterU.fogN.value=scene.fog.near;waterU.fogF.value=scene.fog.far;liquidU.fogC.value.copy(scene.fog.color);liquidU.fogN.value=scene.fog.near;liquidU.fogF.value=scene.fog.far}
  const want=N_.env>0&&room?.ready;for(const q of[m,world.metal])q.envMapIntensity=N_.env/100*(q===m?1.1:.9);if(!want){if(m.envMap){m.envMap=world.metal.envMap=null;m.needsUpdate=world.metal.needsUpdate=true;envKey=''}return}const k=[world.set,s.sa|0,s.sh|0,s.turn/8|0,Math.round(s.bb/10),s.bt,s.real,s.skyOn&&s.skyA+s.skyB,room.natK,room.ready].join('|');if(k!==envKey){envKey=k;clearTimeout(shine.t);shine.t=setTimeout(envPass,m.envMap?180:30)}}
-function envPass(){if(!room?.ready)return;pmrem||=new THREE.PMREMGenerator(ren);const off=[...crew.values()].map(r=>r.stand).concat(wx.group||[],world.mark,world.ghost||[],[...fxLive.values()].map(o=>o.m)).filter(o=>o.visible),y=scene.position.y;off.forEach(o=>o.visible=false);const sk=world.sky,p=sk?.position.clone();if(sk)sk.position.set(0,0,0);scene.position.y=-26;scene.updateMatrixWorld(true);const m=roomMat.shiny,old=envRT;try{envRT=pmrem.fromScene(scene,0,2,9000)}finally{scene.position.y=y;if(sk)sk.position.copy(p);off.forEach(o=>o.visible=true);scene.updateMatrixWorld(true)}m.envMap=world.metal.envMap=envRT.texture;m.needsUpdate=world.metal.needsUpdate=!old||m.needsUpdate;old?.dispose();dirty=true}
+function envPass(){if(!room?.ready)return;if(COOL.open){clearTimeout(shine.t);shine.t=setTimeout(envPass,300);return} /* not while the place opens one part at a time */pmrem||=new THREE.PMREMGenerator(ren);const off=[...crew.values()].map(r=>r.stand).concat(wx.group||[],world.mark,world.ghost||[],[...fxLive.values()].map(o=>o.m)).filter(o=>o.visible),y=scene.position.y;off.forEach(o=>o.visible=false);const sk=world.sky,p=sk?.position.clone();if(sk)sk.position.set(0,0,0);scene.position.y=-26;scene.updateMatrixWorld(true);const m=roomMat.shiny,old=envRT;try{envRT=pmrem.fromScene(scene,0,2,9000)}finally{scene.position.y=y;if(sk)sk.position.copy(p);off.forEach(o=>o.visible=true);scene.updateMatrixWorld(true)}m.envMap=world.metal.envMap=envRT.texture;m.needsUpdate=world.metal.needsUpdate=!old||m.needsUpdate;old?.dispose();dirty=true}
 
 /* ---------- real depth for the Block surfaces dial ----------
    Every block texture gets a small height map: 0 is the deepest pixel, 255 the highest. The shader walks a line of sight through it one
@@ -5447,7 +5453,7 @@ function liqSet(t){LQ.t=t;waterU.tm.value=liquidU.tm.value=t%3600;if(!LQ.mats)re
 const liqFr=new THREE.Frustum,liqBox=new THREE.Matrix4;
 function liqSeen(){if(!room?.ready||!rm?.visible)return false;liqFr.setFromProjectionMatrix(liqBox.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));for(const m of room.group.children)if(m.userData.liq&&liqFr.intersectsObject(m))return true;return false}
 /* Runs every frame. It redraws only while water or lava is in view, a few times a second, and less often on a slow device */
-function liqTick(t){const gap=t-LQ.last;LQ.last=t;if(LQ.drew){LQ.drew=false;LQ.cost=LQ.cost*.7+Math.min(800,Math.max(0,gap-17))*.3}flowTick(performance.now());if(t<LQ.next||CLIP.busy||!liqMove()||MAIN().hidden||coolRest())return;const f={low:10,medium:15,high:20}[qNow],w=Math.max(1000/f,LQ.cost*4),dt=LQ.at?Math.min(.4,(t-LQ.at)/1000):0;LQ.next=t+w-4;LQ.at=t;if(!liqSeen()){LQ.at=0;return}liqSet(LQ.t+dt);look=true;LQ.drew=true}
+function liqTick(t){const gap=t-LQ.last;LQ.last=t;if(LQ.drew){LQ.drew=false;LQ.cost=LQ.cost*.7+Math.min(800,Math.max(0,gap-17))*.3}if(!partOn('flow'))return;flowTick(performance.now());if(t<LQ.next||CLIP.busy||!liqMove()||MAIN().hidden||coolRest())return;const f={low:10,medium:15,high:20}[qNow],w=Math.max(1000/f,LQ.cost*4),dt=LQ.at?Math.min(.4,(t-LQ.at)/1000):0;LQ.next=t+w-4;LQ.at=t;if(!liqSeen()){LQ.at=0;return}liqSet(LQ.t+dt);look=true;LQ.drew=true}
 pref({id:'look.liquids',group:'look',label:'Moving water and lava',note:'Off keeps their picture still, which saves battery. They still flow to where they should be.',kind:'on',def:()=>!calm,get:liqMove,set:v=>osPut('liqmove',v)});
 
 /* ---------- the shared library: everything a person made or added, in one place, for every tool ----------
@@ -9126,6 +9132,7 @@ function safeBar(){const e=$('safebar');if(!studioUp()&&!SAFE.hold)return;const 
  if(SAFE.lvl)h=`<p><b>Safe mode.</b> ${SAFE.first?'This project has heavy looks, so this phone opened it light':'This project closed by itself last time, so it is drawn light'}${SAFE.place?' and '+esc(placeName(SAFE.place))+' is left out':''}. Pictures save this way too. Nothing in it was lost.</p><div>${SAFE.place?b('Bring the place back','safe.place'):''}${b('Back to normal','safe.off')}</div>`;
  else if(realOver()&&SAFE.quiet!==proj?.id)h=`<p>This project has realism turned up. This ${myKind()} draws it lighter, so the page does not close.</p><div>${b('Draw it all','realism.allow',{step:Math.max(...realFix(S.scene.real))})}${b('Keep it light','safe.hide')}</div>`;
  else if(SAFE.quiet!==proj?.id&&!COOL.try){const H=coolHeld();if(H.length)h=`<p>Realism for ${H.map(g=>RGSAY[g]).join(', and for ')} closed the page on this ${myKind()} before, so ${H.length>1?'those parts are':'that part is'} drawn on a lower step here.</p><div>${b('Try again','speed.retry')}${b('Keep it light','safe.hide')}</div>`}
+ if(!h&&SAFE.quiet!==proj?.id&&room?.world){const P=partsHeld(),no=P.filter(k=>k!=='land').map(k=>OSAY[k]),small=P.includes('land');if(P.length)h=`<p>An outdoor place closed the page on this ${myKind()} before, so outdoor places are drawn ${small?'smaller':''}${small&&no.length?' and ':''}${no.length?'without '+no.join(', '):''} here.</p><div>${b('Try again','speed.retry')}${b('Keep it light','safe.hide')}</div>`}
  if(e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}e.hidden=!h}
 /* Drawn again with new limits. The project itself has not changed, so nothing is marked for undo */
 const safeDraw=()=>{safeLook();world.set=null;keep()};
@@ -9150,13 +9157,13 @@ $('lostgo').onclick=async()=>{await saving;SAFE.again(proj.id);if(!window.__noRe
 /* The note that says what is on screen, looked at again every few seconds */
 const safeMark=()=>{if(document.hidden)return;if(SAFE.hold)return SAFE.mark(SAFE.hold,proj?.id===SAFE.hold?proj.name:'');if(studioUp()&&proj&&!MAIN().hidden)return SAFE.mark(proj.id,proj.name);if(HUB.world&&!$('hub').hidden)return SAFE.mark('~hub','');SAFE.clear()};
 setInterval(safeMark,4000);document.addEventListener('visibilitychange',safeMark);addEventListener('pageshow',safeMark);
-function hubSafe(){const d=SAFE.died,e=$('hubnote'),r=d&&d.id!=='~hub'&&SAFE.times(d.id);e.hidden=!r;if(r){const m=/^real:([a-z]+):/.exec(d.doing||'');e.textContent=`${d.name||'Your project'} closed by itself last time${m&&RGN[m[1]]?', while realism for '+RGSAY[m[1]]+' was turned up. That part stays lower on this '+myKind():''}. Nothing was lost. It opens in safe mode now.`}}
+function hubSafe(){const d=SAFE.died,e=$('hubnote'),p=d&&d.id!=='~hub'&&d.part,r=d&&d.id!=='~hub'&&SAFE.times(d.id);e.hidden=!r&&!p;if(p&&!r)e.textContent=`${d.name||'Your project'} closed by itself last time, while ${OSAY[p]} of an outdoor place ${p==='sun'||p==='clouds'||p==='liquids'||p==='far'?'were':'was'} being drawn. Outdoor places are drawn ${p==='land'?'smaller':'without '+OSAY[p]} on this ${myKind()} now. Nothing was lost.`;else if(r){const m=/^real:([a-z]+):/.exec(d.doing||'');e.textContent=`${d.name||'Your project'} closed by itself last time${m&&RGN[m[1]]?', while realism for '+RGSAY[m[1]]+' was turned up. That part stays lower on this '+myKind():''}. Nothing was lost. It opens in safe mode now.`}}
 
 /* ---------- phones: cool and light ----------
    Measured before this was written (software drawing, so only the shares count): on a phone one frame of the normal look spent about half its
    time in the shadows of three lights, a quarter in the glow, and places with water, lava or fire drew ten frames a second for ever.
    Nobody could make the page close here, so the cause on a real phone is NOT proven. What this part does about both:
-   1. LITE (a phone that picks its own quality, see app.html): a 4 tap shadow filter in place of 16 taps for each light, no shadow from the weak
+   1. LITE (a phone that picks its own quality, or has Fast picked, see app.html): a 4 tap shadow filter in place of 16 taps for each light, no shadow from the weak
       light behind, the glow at half its size, and 30 frames a second while something moves. Still pictures and saved pictures use the same.
    2. Rest: water, lava and fire hold still after a few seconds without a touch, so a phone that lies on the table draws nothing at all.
    3. Draft: while the view moves on a phone, the heavy parts of realism wait (relief, corner shading, light rays, half the water mirror).
@@ -9164,9 +9171,11 @@ function hubSafe(){const d=SAFE.died,e=$('hubnote'),r=d&&d.id!=='~hub'&&SAFE.tim
    4. Realism is turned up one group at a time on phones and tablets, with a note on disk that says which one. If the page closes, the next
       start knows the group and the step, keeps that group on the last step that worked, and says so. Nothing is drawn above a step that
       has not been drawn fine on this device, except the one group whose turn it is.
-   5. The speed report: what this device is, how it draws, how its frames went and what closed the page. Copy it and send it. */
-const COOL={drewAt:0,draft:false,relFar:900,at:performance.now(),note:'',noteAt:0,noteF:0,auto:false,try:null,held:0,chk:0,skip:'',ok:SAFE.get('realok',{}),bad:SAFE.get('realbad',{}),st:{n:0,ms:0,slow:0,worst:0,lost:0}};
-if(!COOL.ok||typeof COOL.ok!=='object')COOL.ok={};if(!COOL.bad||typeof COOL.bad!=='object')COOL.bad={};
+   5. The speed report: what this device is, how it draws, how its frames went and what closed the page. Copy it and send it.
+   6. An outdoor place opens one part at a time on phones and tablets, each part with its own note on disk (added after the first report from
+      a real iPhone 12: rooms were fine, every outdoor place closed the page while it opened, also in safe mode). */
+const COOL={drewAt:0,draft:false,relFar:900,at:performance.now(),note:'',noteAt:0,noteF:0,auto:false,try:null,held:0,chk:0,skip:'',ok:SAFE.get('realok',{}),bad:SAFE.get('realbad',{}),open:null,pbad:SAFE.get('partbad',{}),px:new Uint8Array(4),st:{n:0,ms:0,slow:0,worst:0,lost:0}};
+if(!COOL.ok||typeof COOL.ok!=='object')COOL.ok={};if(!COOL.bad||typeof COOL.bad!=='object')COOL.bad={};if(!COOL.pbad||typeof COOL.pbad!=='object'||Array.isArray(COOL.pbad))COOL.pbad={};
 
 /* 1. The lighter shadow filter. three.js keeps its shader parts as text, so the 17 tap "PCF" kind is swapped for a 2 by 2 one that blends
    between the four nearest pixels of the shadow map: edges stay smooth over one pixel of the map, for a quarter of the lookups */
@@ -9217,31 +9226,71 @@ function coolTryTick(now){const y=COOL.try;if(!y.go)return;const ready=!rm||!!ro
    page closes, the next start knows what it was doing. Notes that clear themselves go away after a few good frames */
 function coolNote(what,auto=true){if(COOL.try&&auto)return;COOL.note=what;COOL.auto=auto;COOL.noteAt=performance.now();COOL.noteF=0;SAFE.note(what)}
 /* Called once for every frame that was drawn while something moved or changed */
-function coolDrew(){COOL.noteF++;if(COOL.try)COOL.try.f++;const now=performance.now(),ms=now-COOL.drewAt;COOL.drewAt=now;if(moving||grab||fp.on){const s=COOL.st;if(ms>4&&ms<1500){s.n++;s.ms+=ms;if(ms>40)s.slow++;if(ms>s.worst)s.worst=ms;if(s.n>6000){s.n/=2;s.ms/=2;s.slow/=2}}}}
+function coolDrew(){COOL.noteF++;if(COOL.try)COOL.try.f++;if(COOL.open&&!COOL.open.js){coolSync();COOL.open.f++}const now=performance.now(),ms=now-COOL.drewAt;COOL.drewAt=now;if(moving||grab||fp.on){const s=COOL.st;if(ms>4&&ms<1500){s.n++;s.ms+=ms;if(ms>40)s.slow++;if(ms>s.worst)s.worst=ms;if(s.n>6000){s.n/=2;s.ms/=2;s.slow/=2}}}}
 /* Called once for every frame of the loop, drawn or not */
 function coolFrame(t){const now=performance.now();if(moving||grab||fp.on||walk||swing)COOL.at=now;
- if(COOL.try)return coolTryTick(now);
+ if(COOL.open)return coolOpenTick(now);if(COOL.try)return coolTryTick(now);
  if(COOL.note&&COOL.auto&&now-COOL.noteAt>1500&&(COOL.noteF>=3||now-COOL.noteAt>6000))coolNote('');
- if(touch&&now-COOL.chk>300&&cur&&ready&&studioUp()&&!serHome&&!CLIP.busy){COOL.chk=now;if(S.scene.real+REALMAX!==COOL.skip){const w=coolWant();if(w)coolTry(w)}SAFE.at=coolAt()}}
+ if(touch&&now-COOL.chk>300&&cur&&ready&&studioUp()&&!serHome&&!CLIP.busy&&(!rm||room?.ready)){COOL.chk=now;if(S.scene.real+REALMAX!==COOL.skip){const w=coolWant();if(w)coolTry(w)}SAFE.at=coolAt()}}
 const coolAt=()=>{try{const s=S.scene;return[s.set,'realism '+Math.max(...RK.map(k=>rv(s,k))),s.blur>.5?'blur':'',s.wx&&s.wx!=='None'?s.wx:'',(S.fars?.[s.set]||[]).length?'far':'',fp.on?'creative':''].filter(Boolean).join(', ')}catch{return''}};
-cmd('speed.retry','Forgets which realism groups closed the page on this device and which ones worked, so they are tried again, one at a time.',()=>{COOL.bad={};COOL.ok={};COOL.skip='';SAFE.put('realbad',null);SAFE.put('realok',null);if(studioUp()&&cur){safeBar();COOL.chk=0}speedShow();return{forgotten:true}});
+cmd('speed.retry','Forgets which realism groups and which parts of outdoor places closed the page on this device, and which ones worked, so they are tried again, one at a time.',()=>{const parts=Object.keys(COOL.pbad).length>0;COOL.bad={};COOL.ok={};COOL.pbad={};COOL.held2=false;COOL.skip='';SAFE.put('realbad',null);SAFE.put('realok',null);SAFE.put('partbad',null);if(studioUp()&&cur){if(parts&&room?.world){world.set=null;wake();dirty=true}safeBar();COOL.chk=0}speedShow();return{forgotten:true}});
+
+/* 6. An outdoor place, one part at a time (touch screens only; a computer opens it in one go, as before).
+   The order: the land near the character (ring 1, 32 blocks wide, about a room), the land further out (rings 2 and 3, made a few pieces
+   at a time), the sky, the sun, moon and stars, the clouds, water lava and fire, far mountains, the glow, then running water. Before a part
+   is made or turned on, its name is written into the note on disk ("place pic:Sunset @clouds"). Then a frame is drawn with it and the
+   graphics chip is made to finish that frame, so if the page closes, the note names the part that did it. At the next start safe.js reads
+   the note: a part that can be left out is left out on this device from then on (partbad), and land that was too much is made one ring
+   smaller. The bar above the menu says so, and "Try again" forgets it. A project does not go into safe mode for that.
+   The steps before the first frame have notes too: @make (the blocks), @paint (the sky and clouds are made, not drawn yet), @pics (textures),
+   @shapes (the near land), @map. Those and @land1 can not be stepped around: the old safe mode is for them. */
+const OPARTS=['land1','land2','land3','sky','sun','clouds','liquids','far','glow','flow'],OSAY={land:'far away land',sky:'the sky',sun:'the sun, moon and stars',clouds:'clouds',liquids:'water, lava and fire',far:'far mountains',glow:'the glow',flow:'running water'},LIQK=/^(water|lava|flame|lqw|lql)$/;
+/* How many rings of land this device makes and draws, 1 to 3. While a place opens it is one more with each step */
+const landMax=()=>touch?Math.max(1,Math.min(3,Math.round(+COOL.pbad.land)||3)):3,landNow=()=>{const o=COOL.open,f=landMax();return o?Math.min(f,o.i>=2?3:o.i>=1?2:1):f};
+const partsHeld=()=>touch?Object.keys(OSAY).filter(k=>k==='land'?landMax()<3:!!COOL.pbad[k]):[];
+/* Is this part drawn right now? Not when it closed the page here before, and not before its turn while a place opens. Rooms are not touched */
+function partOn(k){if(!touch||!room?.world)return true;if(COOL.pbad[k])return false;const o=COOL.open;return!o||o.i>=OPARTS.indexOf(k)}
+const skyKind=q=>world.stars?.includes(q)||world.disc?.some(d=>d[0]===q)?'sun':'sky';
+/* Is there anything of this part in the place that is open? */
+function partThere(k){if(k.startsWith('land'))return+k[4]<=landMax();if(COOL.pbad[k])return false;const sk=world.sky?.children||[];
+ return k==='sky'||k==='sun'?sk.some(q=>skyKind(q)===k):k==='clouds'?!!world.clouds:k==='liquids'?rm.children.some(m=>LIQK.test(m.userData.kind||'')):k==='far'?!!room?.far?.g.children.length:true}
+/* Called when a place starts to build */
+function coolOpen(set,w){COOL.open=null;if(!touch||!w||COOL.try)return;COOL.open={set,i:-1,f:0,js:true,mesh:false,t:performance.now(),log:[]};SAFE.at=coolAt();coolStage('make')}
+/* The next step before the first frame. 'go' is the last one: the near land is made, and the frames begin */
+function coolStage(k){const o=COOL.open;if(!o){if(k==='go'&&COOL.held2)safeBar();return}if(k==='go'){o.js=false;o.i=0;o.f=0;o.t=performance.now();k='land1'}o.log.push(k);coolNote('place '+o.set+' @'+k,false)}
+/* Makes the graphics chip finish what it was given. Reading one pixel back is the only way that waits in every browser */
+function coolSync(){try{const g=ren.getContext(),rt=ren.getRenderTarget();ren.setRenderTarget(null);g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,COOL.px);ren.setRenderTarget(rt)}catch{}}
+function coolOpenTick(now){const o=COOL.open;if(!o.js&&(room?.set!==o.set||!room.ready)||now-o.t>45000)return coolOpenEnd('');if(o.js)return;dirty=true;if(!studioUp()||CLIP.busy){o.t=now;return}
+ const k=OPARTS[o.i];if(o.mesh){o.mesh=room.ring(+k[4],6)>0;o.f=0;ren.shadowMap.needsUpdate=true;return} // a few pieces of land, then a frame with them
+ if(o.f<(k==='flow'?3:1))return;let i=o.i+1;while(i<OPARTS.length&&!partThere(OPARTS[i]))i++;ren.shadowMap.needsUpdate=true;o.t=now;
+ if(i>=OPARTS.length){COOL.open=null;coolNote('place '+o.set+' @after');wake();safeBar()}else{o.i=i;o.f=0;o.mesh=i===1||i===2;coolStage(OPARTS[i])}}
+/* The opening ends early: the place changed, the time ran out, or a picture is being saved and has to be whole */
+function coolOpenEnd(why){const o=COOL.open;if(!o)return;COOL.open=null;coolNote(why?'place '+o.set+' @'+why:'');if(!o.js&&room?.ready&&room.set===o.set){for(const r of[2,3])if(r<=landMax())room.ring(r,1e9);ren.shadowMap.needsUpdate=true}dirty=true;safeBar()}
+/* Hides what is not to be drawn in this frame, and gives the list back so draw() can show it again. Nothing else in the app sees the change */
+function coolHide(ui){if(!touch||!rm||!room?.world)return null;if(!ui&&COOL.open)coolOpenEnd('all');if(!COOL.open&&!COOL.held2)return null;const H=[],off=q=>{if(q&&q.visible){q.visible=false;H.push(q)}},far=landNow();
+ for(const m of rm.children){const u=m.userData;if(u.ring>far||u.kind&&LIQK.test(u.kind)&&!partOn('liquids'))off(m)}
+ const sky=partOn('sky'),sun=partOn('sun');if(!sky||!sun)for(const q of world.sky?.children||[])if(!(skyKind(q)==='sun'?sun:sky))off(q);if(!partOn('clouds'))off(world.clouds);if(!partOn('far'))off(room.far?.g);return H}
+function coolShow(H){if(H)for(const q of H)q.visible=true}
+COOL.held2=partsHeld().length>0;
 
 /* 5. The speed report */
-const COOLV='phone speed, 23 Dec 2026';
+const COOLV='outdoor places step by step, 23 Dec 2026';
 function speedInfo(){let chip='',mt=0;try{const own=ren?.getContext(),g=own||document.createElement('canvas').getContext('webgl'),e=g?.getExtension('WEBGL_debug_renderer_info');chip=e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):'';mt=g?.getParameter(g.MAX_TEXTURE_SIZE)||0;if(!own)g?.getExtension('WEBGL_lose_context')?.loseContext()}catch{}
  const s=COOL.st,falls=SAFE.get('falls',[]);return{version:COOLV,device:myKind(),screen:`${screen.width} by ${screen.height}, ${devicePixelRatio} dots a point`,browser:navigator.userAgent,chip,
   drawing:{quality:qNow,ownPick:!!qPick,light:LITE,framesASecond:coolFps(),rest:restWant(),picture:ren?`${cv.width} by ${cv.height}`:'not open yet',smoothEdges:ren&&T?T.main.samples:0,shadows:!ren?'':SAFE.lvl?'off':ren.shadowMap.type===THREE.PCFShadowMap?'light':'soft',biggestPicture:mt,sharpnessWhileMoving:Math.round(slowK*100)+'%'},
   realism:{drawnUpTo:REALMAX,ownLimit:limAuto(),workedHere:{...COOL.ok},closedThePage:{...COOL.bad}},
+  outdoorPlaces:{stepByStep:touch,leftOut:partsHeld(),landRings:landMax(),opening:COOL.open?OPARTS[COOL.open.i]||'building':''},
   frames:s.n?{counted:Math.round(s.n),average:+(s.ms/s.n).toFixed(1)+' ms',slow:Math.round(s.slow/s.n*100)+'%',worst:Math.round(s.worst)+' ms'}:'none yet: move the camera around for a few seconds first',
   safeMode:SAFE.lvl,now:studioUp()&&cur?coolAt():'',lostGraphics:s.lost,
   closedByItself:(Array.isArray(falls)?falls:[]).map(f=>({when:new Date(f.t).toISOString().slice(0,16).replace('T',' '),doing:f.doing||'drawing',with:f.at||'',safeMode:f.lvl||0}))}}
 function speedText(){const o=speedInfo(),L=['OpenedStudios speed report ('+COOLV+')',`Device: ${o.device}, ${o.screen}`,`Graphics chip: ${o.chip||'not told'}`,`Browser: ${o.browser}`,
   `Drawing: ${o.drawing.quality}${o.drawing.light?', light drawing for phones':''}${o.drawing.ownPick?', picked by hand':''}, ${o.drawing.framesASecond} frames a second, picture ${o.drawing.picture}, smooth edges ${o.drawing.smoothEdges}, shadows ${o.drawing.shadows||'not open yet'}, sharpness while moving ${o.drawing.sharpnessWhileMoving}`,
   `Realism: drawn up to step ${o.realism.drawnUpTo} (by itself: ${o.realism.ownLimit}). Worked here: ${Object.entries(o.realism.workedHere).map(([g,n])=>g+' '+n).join(', ')||'nothing above that yet'}. Closed the page: ${Object.entries(o.realism.closedThePage).map(([g,n])=>g+' on step '+n).join(', ')||'nothing'}`,
+  `Outdoor places: ${o.outdoorPlaces.stepByStep?'opened one part at a time':'opened in one go'}. Left out here: ${o.outdoorPlaces.leftOut.map(k=>OSAY[k]).join(', ')||'nothing'}${o.outdoorPlaces.landRings<3?' (land drawn '+o.outdoorPlaces.landRings+' of 3 rings far)':''}`,
   `Frames while moving: ${typeof o.frames==='string'?o.frames:`${o.frames.counted} counted, ${o.frames.average} on average, ${o.frames.slow} slow, worst ${o.frames.worst}`}`,
   `Now: ${o.now||'the thumbnail maker is not open'}${o.safeMode?', safe mode '+o.safeMode:''}${o.lostGraphics?', lost the graphics '+o.lostGraphics+' times':''}`,
   o.closedByItself.length?'The page closed by itself:':'The page has not closed by itself on this device.',...o.closedByItself.map(f=>`  ${f.when} UTC, while: ${f.doing}${f.with?' ('+f.with+')':''}${f.safeMode?', in safe mode':''}`)];return L.join('\n')}
-function speedShow(){const d=$('speeddlg');if(!d.open)return;$('speedtxt').textContent=speedText();$('speedmsg').textContent='';$('speedretry').hidden=!Object.keys(COOL.bad).length&&!Object.keys(COOL.ok).length}
+function speedShow(){const d=$('speeddlg');if(!d.open)return;$('speedtxt').textContent=speedText();$('speedmsg').textContent='';$('speedretry').hidden=!Object.keys(COOL.bad).length&&!Object.keys(COOL.ok).length&&!Object.keys(COOL.pbad).length}
 cmd('speed.report','Opens the speed report: what this device is, how the app draws on it, how smooth the last frames were, and what closed the page before. As a command it also gives all of it back.',({show},{by}={})=>{if(by==='person'||show){const d=$('speeddlg');if(!d.open)d.showModal();speedShow()}return speedInfo()},'show');
 cmd('speed.copy','Copies the speed report as text, to send to whoever helps you.',async()=>{const t=speedText();let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch{try{const r=document.createRange();r.selectNodeContents($('speedtxt'));const s=getSelection();s.removeAllRanges();s.addRange(r);ok=document.execCommand('copy')}catch{}}if($('speeddlg').open)$('speedmsg').textContent=ok?'Copied.':'Could not copy by itself. Hold a finger on the text and pick Copy.';return{copied:ok,text:t}});
 $('speeddlg').querySelector('.shut').onclick=()=>$('speeddlg').close();
