@@ -2086,7 +2086,7 @@ const defOfScene=set=>{const[k,n]=set.split(':');return k==='room'?ROOMS[n]:k===
 function buildRoom(set){COOL.open=null;if(set&&set!=='plain')coolNote('place '+set);
  for(const g of[rm,world.sky])if(g){g.parent.remove(g);g.traverse(o=>{o.geometry?.dispose();if(o.userData.own){o.material.map?.dispose();o.material.dispose()}})}rm=null;room=null;world.sky=null;world.def=null;
  for(const p of lights.lamps)p.userData.p=0;let o=defOfScene(set);if(!o||!tiles)return;const w=set.startsWith('pic:'),z=S.scene,K=BACKS[z.sky],same=(v,on,was)=>v==='on'?was||on:v==='off'?undefined:was;const alter=q=>{const k=K?{...q,...Object.fromEntries(['sky','sun','amb','body','stars','cloud','end','low'].map(n=>[n,K[n]])),fog:[K.fog[0],q.fog?.[1]||K.fog[1],q.fog?.[2]||K.fog[2]]}:{...q};k.cloud=same(z.clouds,'#ffffff',k.cloud);k.stars=same(z.stars,1,k.stars);if(z.body)k.body=z.body==='none'?undefined:z.body;return k};if(w)o=alter(o);world.def=o;coolOpen(set,w);
- room=vox({nat:natOf(),...(w?{b:[-46,-16,-46,46,60,46],world:1,open:1,make:o.make,wood:/Village|Castle/.test(set),opt:{hills:Math.round(z.hills/10)*10,trees:z.trees,plants:z.plants,ground:z.ground||null}}:o)});room.set=set;room.world=w;room.b=w?[-16,0,-16,16,60,16]:o.b;rm=room.group;rm.scale.setScalar(U);scene.add(rm);room.txt='';room.map=new Map;room.def=w?(o.lamps||[]).map(l=>[...l,o.lampC||'#ff6a1c',o.lampC?1:1.6]):[];const me=room;syncBuild(true);useTex(me.need).then(()=>{if(room!==me)return;coolStage('shapes');if(rv(z,'grass')>1)lawnTile();me.draw();me.ready=true;coolStage('map');drawBar();mapBase();ren.shadowMap.needsUpdate=true;dirty=true;moving=true;drawMap();coolStage('go');if(tiles.fail)say('Some textures could not load. Check your internet, then pick it again.');tiles.fail=false});const k=w?o:o.sky?alter(BACKS[o.sky]):null;world.real=false;coolStage('paint');if(k)world.sky=paintSky(k,w);world.sun=k;coolStage('pics');
+ room=vox({nat:natOf(),...(w?{b:[-46,-16,-46,46,60,46],world:1,open:1,make:o.make,wood:/Village|Castle/.test(set),opt:{hills:Math.round(z.hills/10)*10,trees:z.trees,plants:z.plants,ground:z.ground||null}}:o)});room.set=set;room.world=w;room.b=w?[-16,0,-16,16,60,16]:o.b;rm=room.group;rm.scale.setScalar(U);scene.add(rm);room.txt='';room.map=new Map;room.def=w?(o.lamps||[]).map(l=>[...l,o.lampC||'#ff6a1c',o.lampC?1:1.6]):[];const me=room;syncBuild(true);useTex(me.need).then(()=>{if(room!==me)return;coolStage('shapes');if(rv(z,'grass')>1)lawnTile();me.draw();me.ready=true;coolStage('map');drawBar();mapBase();ren.shadowMap.needsUpdate=true;dirty=true;moving=true;drawMap();coolInk($('map')||plan);coolStage('go');if(tiles.fail)say('Some textures could not load. Check your internet, then pick it again.');tiles.fail=false});const k=w?o:o.sky?alter(BACKS[o.sky]):null;world.real=false;coolStage('paint');if(k)world.sky=paintSky(k,w);world.sun=k;coolStage('pics');
 }
 /* What the person built. It is kept as text: x,y,z,block,turn,state,words | ... */
 const readBuild=t=>{const m=new Map;if(t)for(const q of t.split('|')){const[x,y,z,n,r,f,w]=q.split(',');m.set(kOf(+x,+y,+z),n?{n,r:+r||0,f:+f||0,x:w?decodeURIComponent(w):undefined}:null)}return m};
@@ -2231,9 +2231,14 @@ function walkTick(dt){let moved=false;
 const beginWalk=()=>{if(!walk&&!keys.size)mark()};
 /* The map: the room from above, in its own block textures */
 let plan=null;
-function mapBase(){const N=tiles.size,[x0,,z0,x1,,z1]=room.b,w=x1-x0+1,h=z1-z0+1,c=document.createElement('canvas');c.width=w*16;c.height=h*16;const x=c.getContext('2d');
- for(let i=0;i<w;i++)for(let j=0;j<h;j++)for(let y=room.world?14:2;y>=(room.world?-7:-1);y--){const n=room.at(x0+i,y,z0+j);if(!n||n.includes('leaves')||n[0]==='*'||info(n).shape==='cross')continue;const t=slot(info(n).t[0]);x.drawImage(tiles.canvas,t%COLS_*N,(t/COLS_|0)*N,N,N,i*16,j*16,16,16);x.fillStyle=y>0?'#0009':y<0?'#0002':'#fff2';x.fillRect(i*16,j*16,16,16);if(y===0){x.strokeStyle='#0008';x.strokeRect(i*16+.5,j*16+.5,15,15)}break}
- for(const[a,b,n]of room.flat){const t=slot(n);x.drawImage(tiles.canvas,t%COLS_*N,(t/COLS_|0)*N,N,N,(a-x0)*16,(b-z0)*16,16,16)}
+/* One block picture cut out of the big sheet, as its own small canvas. NEVER drawImage() from tiles.canvas in a loop: Safari copies the WHOLE sheet for
+   every call that reads from a canvas (the sheet is 512 by 1024, so 2 MB a call, more with a bigger texture pack). The map of an outdoor place is 1089
+   block pictures, so it took over 2 GB for a moment and iPhones closed the page; a room's map is about 225, which a phone survived (found 24 Dec 2026
+   with wk.py, which runs the page in Safari's engine). getImageData copies only the few pixels that are asked for. */
+const tileCut=t=>{const N=tiles.size,c=document.createElement('canvas');c.width=c.height=N;c.getContext('2d').putImageData(tiles.x.getImageData(t%COLS_*N,(t/COLS_|0)*N,N,N),0,0);return c};
+function mapBase(){const N=tiles.size,[x0,,z0,x1,,z1]=room.b,w=x1-x0+1,h=z1-z0+1,c=document.createElement('canvas');c.width=w*16;c.height=h*16;const x=c.getContext('2d'),P=new Map,pic=t=>{let q=P.get(t);if(!q)P.set(t,q=tileCut(t));return q};
+ for(let i=0;i<w;i++)for(let j=0;j<h;j++)for(let y=room.world?14:2;y>=(room.world?-7:-1);y--){const n=room.at(x0+i,y,z0+j);if(!n||n.includes('leaves')||n[0]==='*'||info(n).shape==='cross')continue;const t=slot(info(n).t[0]);x.drawImage(pic(t),0,0,N,N,i*16,j*16,16,16);x.fillStyle=y>0?'#0009':y<0?'#0002':'#fff2';x.fillRect(i*16,j*16,16,16);if(y===0){x.strokeStyle='#0008';x.strokeRect(i*16+.5,j*16+.5,15,15)}break}
+ for(const[a,b,n]of room.flat){const t=slot(n);x.drawImage(pic(t),0,0,N,N,(a-x0)*16,(b-z0)*16,16,16)}
  for(const l of room.lamps){x.fillStyle=l[3];x.fillRect((l[0]-x0)*16+5,(l[2]-z0)*16+5,6,6)}plan=c}
 function drawMap(){const m=$('map');if(!m||!plan||!room)return;const s=D.scene,k=Math.max(2,Math.floor(Math.min(devicePixelRatio||1,2)*Math.min(m.parentNode.clientWidth/plan.width,270/plan.height)*8)/8);const d=Math.min(devicePixelRatio||1,2),W=Math.round(plan.width*Math.min(m.parentNode.clientWidth/plan.width,270/plan.height)),H=Math.round(W*plan.height/plan.width);
  if(m.width!==W*d){m.width=W*d;m.height=H*d;m.style.width=W+'px';m.style.height=H+'px'}const x=m.getContext('2d'),q=W*d/plan.width*16;x.imageSmoothingEnabled=false;x.drawImage(plan,0,0,m.width,m.height);
@@ -6603,7 +6608,7 @@ async function pickerOpen(R){const G=R.G,sz=[G.w,G.h,G.d].map((v,i)=>Math.min(v,
 const pkCount=()=>PK.n=gridShell(PK.G,...PK.box,true);
 /* One color for each kind of block, from its texture, then two flat pictures of the whole build: from above and from the front */
 async function pkMaps(){const G=PK.G,{w,h,d,g,pal}=G,O=pal.map(r=>r?info(r.n):null);await useTex(O.filter(Boolean).flatMap(o=>[o.t[0],o.t[1]]));const one=document.createElement('canvas');one.width=one.height=1;const x1=one.getContext('2d',{willReadFrequently:true}),n=tiles.size,
-  col=t=>{const i=slot(t);x1.clearRect(0,0,1,1);x1.drawImage(tiles.canvas,i%COLS_*n,(i/COLS_|0)*n,n,n,0,0,1,1);const p=x1.getImageData(0,0,1,1).data,a=Math.max(40,p[3])/255;return[p[0]/a,p[1]/a,p[2]/a]},CT=O.map(o=>o?col(o.t[0]):null),CS=O.map(o=>o?col(o.t[1]):null);
+  col=t=>{const i=slot(t);x1.clearRect(0,0,1,1);x1.drawImage(tileCut(i),0,0,n,n,0,0,1,1);const p=x1.getImageData(0,0,1,1).data,a=Math.max(40,p[3])/255;return[p[0]/a,p[1]/a,p[2]/a]},CT=O.map(o=>o?col(o.t[0]):null),CS=O.map(o=>o?col(o.t[1]):null);
  const mk=(cw,ch,f)=>{const c=document.createElement('canvas');c.width=cw;c.height=ch;const x=c.getContext('2d'),im=x.createImageData(cw,ch);for(let j=0;j<ch;j++)for(let i=0;i<cw;i++){const q=f(i,j),o=(j*cw+i)*4;if(q){im.data[o]=q[0];im.data[o+1]=q[1];im.data[o+2]=q[2];im.data[o+3]=255}}x.putImageData(im,0,0);return c};
  PK.top=mk(w,d,(x,z)=>{for(let y=h-1;y>=0;y--){const v=g[(y*d+z)*w+x];if(v){const k=.5+.5*(y+1)/h;return CT[v].map(c=>c*k)}}return null});
  PK.side=mk(w,h,(x,j)=>{const y=h-1-j;for(let z=d-1;z>=0;z--){const v=g[(y*d+z)*w+x];if(v){const k=.45+.55*(z+1)/d;return CS[v].map(c=>c*k)}}return null})}
@@ -9723,6 +9728,9 @@ function coolOpen(set,w){COOL.open=null;if(!touch||!w||COOL.try)return;COOL.open
 function coolStage(k){const o=COOL.open;if(!o){if(k==='go'&&COOL.held2)safeBar();return}if(k==='go'){o.js=false;o.i=0;o.f=0;o.t=performance.now();k='land1'}o.log.push(k);coolNote('place '+o.set+' @'+k,false)}
 /* Makes the graphics chip finish what it was given. Reading one pixel back is the only way that waits in every browser */
 function coolSync(){try{const g=ren.getContext(),rt=ren.getRenderTarget();ren.setRenderTarget(null);g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,COOL.px);ren.setRenderTarget(rt)}catch{}}
+/* The same for a 2D canvas: what was drawn on it is really done only when a pixel is read back. Without this, heavy 2D work of one step
+   (the small map) was done by the browser during the NEXT step, and the note named the wrong one */
+function coolInk(c){if(COOL.open&&c)try{c.getContext('2d').getImageData(0,0,1,1)}catch{}}
 function coolOpenTick(now){const o=COOL.open;if(!o.js&&(room?.set!==o.set||!room.ready)||now-o.t>45000)return coolOpenEnd('');if(o.js)return;dirty=true;if(!studioUp()||CLIP.busy){o.t=now;return}
  const k=OPARTS[o.i];if(o.mesh){o.mesh=room.ring(+k[4],6)>0;o.f=0;ren.shadowMap.needsUpdate=true;return} // a few pieces of land, then a frame with them
  if(o.f<(k==='flow'?3:1))return;let i=o.i+1;while(i<OPARTS.length&&!partThere(OPARTS[i]))i++;ren.shadowMap.needsUpdate=true;o.t=now;
@@ -9737,7 +9745,7 @@ function coolShow(H){if(H)for(const q of H)q.visible=true}
 COOL.held2=partsHeld().length>0;
 
 /* 5. The speed report */
-const COOLV='outdoor places step by step, 23 Dec 2026';
+const COOLV='small map fix, 24 Dec 2026';
 function speedInfo(){let chip='',mt=0;try{const own=ren?.getContext(),g=own||document.createElement('canvas').getContext('webgl'),e=g?.getExtension('WEBGL_debug_renderer_info');chip=e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):'';mt=g?.getParameter(g.MAX_TEXTURE_SIZE)||0;if(!own)g?.getExtension('WEBGL_lose_context')?.loseContext()}catch{}
  const s=COOL.st,falls=SAFE.get('falls',[]);return{version:COOLV,device:myKind(),screen:`${screen.width} by ${screen.height}, ${devicePixelRatio} dots a point`,browser:navigator.userAgent,chip,
   drawing:{quality:qNow,ownPick:!!qPick,light:LITE,framesASecond:coolFps(),rest:restWant(),picture:ren?`${cv.width} by ${cv.height}`:'not open yet',smoothEdges:ren&&T?T.main.samples:0,shadows:!ren?'':SAFE.lvl?'off':ren.shadowMap.type===THREE.PCFShadowMap?'light':'soft',biggestPicture:mt,sharpnessWhileMoving:Math.round(slowK*100)+'%'},
