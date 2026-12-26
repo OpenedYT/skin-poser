@@ -51,6 +51,8 @@ Made by Opened: [youtube.com/@OpenedYT](https://www.youtube.com/@OpenedYT)
 - **Channel art:** pick one look and get every size from it: YouTube banner, profile picture, end screen, Shorts cover, Twitch banner, offline screen, Discord icon and X header. Your character comes from your thumbnail, colors, font and logo from your Brand kit. Drag things around on any size, with guide lines that show what phones cut off.
 - **Shorts editor:** drop in a long video and cut Shorts out of it. It marks the loud moments, you pick and trim. One tap makes it tall: fill the screen, whole picture, facecam on top, your character on top, or split screen for two players (it lines the two recordings up by sound). Captions are made from your voice on your own device, with every word popping as you say it, in eight looks you can change and save. Cut the quiet gaps with one button, tap on zooms, shakes and sounds, see where YouTube, TikTok and Instagram cover the picture, and save every clip in the same style. It can also hand the cuts and captions to DaVinci Resolve, give your own AI the words to pick the best parts, and check a 10 second test recording before you record for hours. The first time you make captions, your browser downloads a free speech model (45 to 250 MB) from huggingface.co. Your video never leaves your device.
 - **Tidy menus and Quick mode:** each tab opens its main parts and folds the rest, long lists start short with a Show all button, and nothing inside a menu scrolls on its own. Quick mode shows only five steps for a basic thumbnail: Place, Who, Pose, Words, Save. One tap goes back to every setting, in the same project.
+- **Full screen anywhere:** press H or the full screen button and only your scene is left. Move the mouse to the right side or the top and the menus slide in, or tap the arrow on a phone. A thin frame shows the part that gets saved.
+- **Main shot:** move the camera as much as you like. One button takes you back to your main shot, the other makes this your new one.
 - **Quick wheel:** right-click the picture or hold Z (hold a finger on it on a phone) for a ring of shortcuts. In Creative mode and Free fly, do it on a character with an empty hand to pose, change, resize or move them without leaving. Move picks them up: look where they should stand and click.
 - **Change and hide:** the Change button beside a character swaps them for any mob, block, item or player in the same spot. Any body part can be hidden, on mobs too.
 - **Game screen pieces:** move and resize the hotbar, chat and the rest one by one, or all at once. They sit where Bedrock or Java puts them.
@@ -59,7 +61,7 @@ Made by Opened: [youtube.com/@OpenedYT](https://www.youtube.com/@OpenedYT)
 - **Works without internet** after your first visit. Places, blocks and mobs you never used before need internet once.
 - **Commands:** every button has a command behind it. In the browser console, `OpenedStudios.run('help')` lists them all.
 
-**On a phone:** drag the bar under the picture to make it bigger or smaller. For full screen on an iPhone, use Share, then Add to Home Screen.
+**On a phone:** drag the bar under the picture to make it bigger or smaller. In full screen, the small arrow at the edge brings the menus in. On an iPhone the browser's own bars stay, unless you use Share, then Add to Home Screen.
 
 Your skins, addons, projects and pictures stay in your browser. They are not uploaded.
 
