@@ -1,8 +1,541 @@
 The files in this folder are in the public domain (CC0 1.0): https://creativecommons.org/publicdomain/zero/1.0/
 You can use them in any video or project, also ones that earn money, without giving credit.
 
-fx/    from SFX Kit 1.0.0 by Wyzowl, https://github.com/wyzowl/sfx-kit (npm package @fastmotion/sfx 0.7.0), converted to MP3.
+real/  the real sounds of the sound board, listed one by one below. Cut, evened out and converted to MP3. A few are several sounds mixed into one.
+fx/    the older versions, from SFX Kit 1.0.0 by Wyzowl, https://github.com/wyzowl/sfx-kit (npm package @fastmotion/sfx 0.7.0), converted to MP3.
 inst/  from VSCO 2: Community Edition by Versilian Studios (Sam Gossner), https://github.com/sgossner/VSCO-2-CE
        (npm packages @minicut/music-samples-1 and -2 1.0.0), single notes cut, evened out and converted to MP3.
 
 None of these files are Minecraft's own sounds.
+
+real/
+  appear-burst.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  appear-dissolve.mp3: Spring Spring, Birbotronic/DoogDoog misc. sound effects, https://opengameart.org/content/birbotronicdoogdoog-misc-sound-effects
+  appear-flip-quick.mp3: Kenney, RPG Audio, https://kenney.nl/assets/rpg-audio
+  appear-flip-quick-2.mp3: Kenney, Casino Audio, https://kenney.nl/assets/casino-audio
+  appear-materialise.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  appear-poof.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  bass-808-long.mp3: j_hyde, Joes_sound_collection_2022, https://opengameart.org/content/joessoundcollection2022
+  bass-808-short.mp3: j_hyde, Joes_sound_collection_2022, https://opengameart.org/content/joessoundcollection2022
+  bass-rumble-long.mp3: cinameng, rumble fx, https://opengameart.org/content/rumble-fx
+  bass-rumble-long-2.mp3: OwlishMedia, Sound Effects Pack, https://opengameart.org/content/sound-effects-pack
+  bass-rumble-medium.mp3: gmason, underwater or space engine rumble, https://opengameart.org/content/underwater-or-space-engine-rumble
+  bass-rumble-medium-2.mp3: OwlishMedia, Sound Effects Pack, https://opengameart.org/content/sound-effects-pack
+  bass-sub-drop-long.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  bass-sub-drop-medium.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  bass-sub-drop-medium-2.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  boom-drop-medium.mp3: Versilian Studios and j_hyde, VSCO 2 Community Edition and Joes_sound_collection_2022, https://github.com/sgossner/VSCO-2-CE
+  boom-drop-strong.mp3: Kenney (kenney.nl), CC0; credit optional and Versilian Studios and Ben Burnes, Freesound and VSCO 2 Community Edition and Chairmat, https://kenney.nl/assets/impact-sounds
+  boom-hit-soft.mp3: Kenney (kenney.nl), CC0; credit optional, Freesound, https://kenney.nl/assets/sci-fi-sounds
+  boom-hit-strong.mp3: Soundza and peoplearehappy, SoundKit and Freesound, https://soundza.com/soundkit
+  celebration-applause-big.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  celebration-applause-big-2.mp3: eXpl0it3r, Applause in a large hall or church, https://opengameart.org/content/applause-in-a-large-hall-or-church
+  celebration-applause-small.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  celebration-applause-small-2.mp3: OwlishMedia, Sound Effects Pack, https://opengameart.org/content/sound-effects-pack
+  celebration-confetti.mp3: Taisuke Fukuno and Ben Burnes, sound-cc0 and Paper Cutter, https://github.com/code4fukui/sound-cc0
+  celebration-fireworks.mp3: SubspaceAudio and rubberduck, 512 Sound Effects (8-bit style) and 25 CC0 bang / firework SFX, https://opengameart.org/content/512-sound-effects-8-bit-style
+  celebration-popper.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  cinematic-drum-big.mp3: Karoryfer Samples, Drum samples, https://github.com/stargatedaw/stargate-sample-pack
+  cinematic-drum-big-2.mp3: Versilian Studios, VSCO 2 Community Edition, https://github.com/sgossner/VSCO-2-CE
+  cinematic-drum-massive.mp3: Versilian Studios, VSCO 2 Community Edition, https://github.com/sgossner/VSCO-2-CE
+  cinematic-drum-massive-2.mp3: Sam Gossner, Percussion samples, https://github.com/stargatedaw/stargate-sample-pack
+  cinematic-metal-big.mp3: Versilian Studios, VSCO 2 Community Edition, https://github.com/sgossner/VSCO-2-CE
+  cinematic-metal-big-2.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  cinematic-metal-massive.mp3: Versilian Studios, VSCO 2 Community Edition, https://github.com/sgossner/VSCO-2-CE
+  cinematic-slam-big.mp3: Kinoton, Freesound, https://freesound.org/people/Kinoton/sounds/347561/
+  cinematic-slam-massive.mp3: deleted_user_3277771 and Versilian Studios and Kenney (kenney.nl), CC0; credit optional, Freesound and VSCO 2 Community Edition, https://freesound.org/people/deleted_user_3277771/sounds/177242/
+  cinematic-thunder-big.mp3: rubberduck, 100 SFX #2, https://opengameart.org/content/100-cc0-sfx-2
+  cinematic-thunder-big-2.mp3: untamedpixels, 150 Combat Sound Effects, https://opengameart.org/content/150-combat-sound-effects
+  cinematic-thunder-massive.mp3: rubberduck and untamedpixels and Fugue State Audio, 100 SFX #2 and 150 Combat Sound Effects and Drum samples, https://opengameart.org/content/100-cc0-sfx-2
+  cinematic-thunder-massive-2.mp3: untamedpixels and Ben Burnes, 150 Combat Sound Effects and Chairmat, https://opengameart.org/content/150-combat-sound-effects
+  click-button-firm.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  click-button-firm-2.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  click-clap-firm.mp3: Freesound recordists, Stargate sample pack, https://github.com/stargatedaw/stargate-sample-pack
+  click-clap-firm-2.mp3: Freesound recordists, Stargate sample pack, https://github.com/stargatedaw/stargate-sample-pack
+  click-latch-firm.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  click-latch-firm-2.mp3: Ben Burnes, Toolbox Rummaging (Sept 2021), https://abstractionmusic.com
+  click-mouse-firm.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  click-mouse-firm-2.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  click-snap-firm.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  click-snap-firm-2.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  click-tap-firm.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  click-tap-firm-2.mp3: Jummit, Freesound, https://freesound.org/people/Jummit/sounds/528561/
+  click-toggle-off-firm.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  click-toggle-on-firm.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  click-toggle-on-firm-2.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  data-countup-long.mp3: cemkalyoncu and Versilian Studios, Tick and Tock and VSCO 2 Community Edition, https://opengameart.org/content/tick-and-tock
+  data-countup-medium.mp3: cemkalyoncu and Versilian Studios, Tick and Tock and VSCO 2 Community Edition, https://opengameart.org/content/tick-and-tock
+  data-decrease-medium.mp3: cemkalyoncu and Versilian Studios, Tick and Tock and VSCO 2 Community Edition, https://opengameart.org/content/tick-and-tock
+  data-number-land.mp3: Kenney (kenney.nl), CC0; credit optional, Freesound, https://kenney.nl/assets/interface-sounds
+  data-number-land-2.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  data-progress-long.mp3: Versilian Studios, VSCO 2 Community Edition, https://github.com/sgossner/VSCO-2-CE
+  digital-breach.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  digital-breach-2.mp3: rubberduck, 30 SFX loops, https://opengameart.org/content/30-cc0-sfx-loops
+  digital-corrupt.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  digital-corrupt-2.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  digital-decrypt.mp3: Sky_Motion, Freesound, https://freesound.org/people/Sky_Motion/sounds/511418/
+  digital-decrypt-2.mp3: Kenney (kenney.nl), CC0; credit optional, Freesound, https://kenney.nl/assets/sci-fi-sounds
+  digital-denied.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  digital-glitch-clear.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  digital-glitch-clear-2.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  digital-glitch-subtle.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  digital-glitch-subtle-2.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  digital-hacker.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  digital-interference.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  digital-interference-2.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  digital-power-down.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  digital-power-down-2.mp3: faxcorp, Electricity Game Sound Pack, https://opengameart.org/content/electricity-game-sound-pack
+  digital-power-up.mp3: Kenney (kenney.nl), CC0; credit optional, Freesound, https://kenney.nl/assets/digital-audio
+  digital-power-up-2.mp3: phoenix1291, SFX: The Ultimate 2017 16 bit Mini pack, https://opengameart.org/content/sfx-the-ultimate-2017-16-bit-mini-pack
+  digital-radio.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  digital-radio-2.mp3: rubberduck, 30 SFX loops, https://opengameart.org/content/30-cc0-sfx-loops
+  digital-scan-clear.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  digital-scan-clear-2.mp3: Circlerun, Button SFX Pack III - Assortment ot Hi - Tech, https://opengameart.org/content/button-sfx-pack-iii-assortment-ot-hi-tech
+  digital-scramble.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  digital-signal-drop.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  digital-signal-drop-2.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  digital-static.mp3: rubberduck, 30 SFX loops, https://opengameart.org/content/30-cc0-sfx-loops
+  faller-1s-strong.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  faller-2s-strong.mp3: syntheffects, Freesound, https://freesound.org/people/syntheffects/sounds/685256/
+  faller-4s-strong.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  faller-4s-strong-2.mp3: Ben Burnes, 2HTC Samples Vol 4 Addendum, https://abstractionmusic.com
+  foley-glass-touch.mp3: rubberduck, 100 SFX, https://opengameart.org/content/100-cc0-sfx
+  foley-glass-touch-2.mp3: rubberduck, 100 SFX #2, https://opengameart.org/content/100-cc0-sfx-2
+  foley-paper-slide.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  foley-paper-slide-2.mp3: Ben Burnes, Paper Cutter, https://abstractionmusic.com
+  foley-wood-touch.mp3: rubberduck, 75 breaking / falling / hit sfx, https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+  foley-wood-touch-2.mp3: Kenney, Impact Sounds, https://kenney.nl/assets/impact-sounds
+  impact-deep-hard.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  impact-deep-hard-2.mp3: Kenney (kenney.nl), CC0; credit optional, Freesound, https://kenney.nl/assets/sci-fi-sounds
+  impact-deep-soft.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  impact-deep-soft-2.mp3: Kinoton, Freesound, https://freesound.org/people/Kinoton/sounds/347561/
+  impact-heavy-hard.mp3: peoplearehappy, Freesound, https://freesound.org/people/peoplearehappy/sounds/841274/
+  impact-heavy-hard-2.mp3: Kenney (kenney.nl), CC0; credit optional, Freesound, https://kenney.nl/assets/impact-sounds
+  impact-light-hard.mp3: rubberduck, 100 SFX, https://opengameart.org/content/100-cc0-sfx
+  impact-light-hard-2.mp3: rubberduck, 100 SFX #2, https://opengameart.org/content/100-cc0-sfx-2
+  impact-medium-hard.mp3: rubberduck, 100 SFX, https://opengameart.org/content/100-cc0-sfx
+  keyboard-letter-firm.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  keyboard-letter-firm-2.mp3: Ben Burnes, Keyboard Sounds (Mar 2021), https://abstractionmusic.com
+  keyboard-return-firm.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  keyboard-return-firm-2.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  keyboard-space-firm.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  keyboard-space-firm-2.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  keyboard-typing-quick-long.mp3: Breviceps, Freesound, https://freesound.org/people/Breviceps/sounds/447909/
+  keyboard-typing-quick-long-2.mp3: Ben Burnes, Keyboard Sounds (Mar 2021), https://abstractionmusic.com
+  keyboard-typing-quick-short.mp3: Ben Burnes, Keyboard Sounds (Mar 2021), https://abstractionmusic.com
+  keyboard-typing-steady-long.mp3: j1987, Freesound, https://freesound.org/people/j1987/sounds/79388/
+  keyboard-typing-steady-long-2.mp3: Alivvie, Freesound, https://freesound.org/people/Alivvie/sounds/323432/
+  mc-anvil.mp3: Versilian Studios, VSCO 2 Community Edition, https://github.com/sgossner/VSCO-2-CE
+  mc-anvil-2.mp3: VishwaJai, Blacksmith's Hammer, https://opengameart.org/content/blacksmiths-hammer
+  mc-arrow.mp3: medicinestorm, Superpowers assets sound effects, https://opengameart.org/content/superpowers-assets-sound-effects
+  mc-arrow-2.mp3: Ben Burnes and Sam Gossner, Retail Therapy Sample Pack and Percussion samples, https://abstractionmusic.com
+  mc-beacon.mp3: wobbleboxx, Level up, power up, Coin get (13 Sounds), https://opengameart.org/content/level-up-power-up-coin-get-13-sounds
+  mc-beacon-2.mp3: Spring Spring, Power-Up Sound Effects, https://opengameart.org/content/power-up-sound-effects
+  mc-bell.mp3: Taisuke Fukuno, sound-cc0, https://github.com/code4fukui/sound-cc0
+  mc-bell-2.mp3: Sam Gossner, Percussion samples, https://github.com/stargatedaw/stargate-sample-pack
+  mc-blast.mp3: rubberduck, 25 bang / firework SFX, https://opengameart.org/content/25-cc0-bang-firework-sfx
+  mc-blast-2.mp3: rubberduck, 25 bang / firework SFX, https://opengameart.org/content/25-cc0-bang-firework-sfx
+  mc-boss.mp3: Versilian Studios and lavender.pet, VSCO 2 Community Edition and CC0 sounds collection, https://github.com/sgossner/VSCO-2-CE
+  mc-boss-2.mp3: pauliuw, Silent beast growls(4), https://opengameart.org/content/silent-beast-growls4
+  mc-bow.mp3: untamedpixels, 150 Combat Sound Effects, https://opengameart.org/content/150-combat-sound-effects
+  mc-bow-2.mp3: EZduzziteh, Twangy UI Sounds, https://opengameart.org/content/twangy-ui-sounds
+  mc-burp.mp3: rubberduck, 80 creature SFX, https://opengameart.org/content/80-cc0-creature-sfx
+  mc-burp-2.mp3: rubberduck, 80 creature SFX, https://opengameart.org/content/80-cc0-creature-sfx
+  mc-button.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  mc-button-2.mp3: Ben Burnes, Keyboard Sounds (Mar 2021), https://abstractionmusic.com
+  mc-cave.mp3: Versilian Studios, VSCO 2 Community Edition, https://github.com/sgossner/VSCO-2-CE
+  mc-cave-2.mp3: Versilian Studios, VSCO 2 Community Edition, https://github.com/sgossner/VSCO-2-CE
+  mc-chest-close.mp3: vehicle, Fantasy Sound Effects (Tinysized SFX), https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx
+  mc-chest-close-2.mp3: laleksic, Various Sound Effects, https://opengameart.org/content/various-sound-effects
+  mc-chest-open.mp3: m1chiboi, beansjam mobile soundpack by m1chiboi, https://opengameart.org/content/beansjam-mobile-soundpack-by-m1chiboi
+  mc-chest-open-2.mp3: vehicle, Fantasy Sound Effects (Tinysized SFX), https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx
+  mc-craft.mp3: pauliuw, Hit sounds, https://opengameart.org/content/hit-sounds
+  mc-craft-2.mp3: rubberduck, 100 metal and wood SFX, https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+  mc-crit.mp3: phoenix1291 and qubodup, SFX: The Ultimate 2017 16 bit Mini pack and 37 hits/punches, https://opengameart.org/content/sfx-the-ultimate-2017-16-bit-mini-pack
+  mc-crit-2.mp3: Kenney, Impact Sounds, https://kenney.nl/assets/impact-sounds
+  mc-dig-grass.mp3: tinyworlds, Different steps on wood, stone, leaves, gravel and mud, https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud
+  mc-dig-grass-2.mp3: qubodup, 20 Rustles of dry leaves, https://opengameart.org/content/20-rustles-dry-leaves
+  mc-dig-gravel.mp3: tinyworlds, Different steps on wood, stone, leaves, gravel and mud, https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud
+  mc-dig-gravel-2.mp3: themightyglider, Shovel Sound, https://opengameart.org/content/shovel-sound
+  mc-dig-sand.mp3: MedicineStorm, Superpowers assets sound effects, https://opengameart.org/content/superpowers-assets-sound-effects
+  mc-dig-sand-2.mp3: qubodup, Fantozzi's Footsteps (Grass/Sand & Stone), https://opengameart.org/content/fantozzis-footsteps-grasssand-stone
+  mc-dig-stone.mp3: rubberduck, 75 breaking / falling / hit sfx, https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+  mc-dig-stone-2.mp3: rubberduck, 80 RPG SFX, https://opengameart.org/content/80-cc0-rpg-sfx
+  mc-dig-wood.mp3: rubberduck, 100 metal and wood SFX, https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+  mc-dig-wood-2.mp3: qubodup, 35 wooden cracks/hits/destructions, https://opengameart.org/content/35-wooden-crackshitsdestructions
+  mc-door-close.mp3: qubodup, Door Open, Door Close Set, https://opengameart.org/content/door-open-door-close-set
+  mc-door-close-2.mp3: qubodup, Door Open, Door Close Set, https://opengameart.org/content/door-open-door-close-set
+  mc-door-open.mp3: qubodup, Door Open, Door Close Set, https://opengameart.org/content/door-open-door-close-set
+  mc-door-open-2.mp3: qubodup, Door Open, Door Close Set, https://opengameart.org/content/door-open-door-close-set
+  mc-drink.mp3: OwlishMedia, Sound Effects Pack, https://opengameart.org/content/sound-effects-pack
+  mc-drink-2.mp3: owlishmedia, 202 More Sound Effects, https://opengameart.org/content/202-more-sound-effects
+  mc-eat.mp3: cogitollc, Crunch sounds (cucumber), https://opengameart.org/content/crunch-sounds-cucumber
+  mc-eat-2.mp3: cogitollc, Crunch sounds (cucumber), https://opengameart.org/content/crunch-sounds-cucumber
+  mc-enchant.mp3: JaggedStone, Magic Spell SFX, https://opengameart.org/content/magic-spell-sfx
+  mc-enchant-2.mp3: jaggedstone, Magic Spell SFX, https://opengameart.org/content/magic-spell-sfx
+  mc-explode.mp3: Joth, Chunky Explosion, https://opengameart.org/content/chunky-explosion
+  mc-explode-2.mp3: Spring Spring, Various Sound Effects, https://opengameart.org/content/various-sound-effects-0
+  mc-fire.mp3: yd, Ogazuhl sound effects, https://opengameart.org/content/ogazuhl-sound-effects
+  mc-fire-2.mp3: AntumDeluge, Fire Crackling, https://opengameart.org/content/fire-crackling
+  mc-fuse.mp3: Vehicle, Fantasy Sound Effects (Tinysized SFX), https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx
+  mc-fuse-2.mp3: rubberduck, 100 SFX #2, https://opengameart.org/content/100-cc0-sfx-2
+  mc-ghost.mp3: SubspaceAudio, 512 Sound Effects (8-bit style), https://opengameart.org/content/512-sound-effects-8-bit-style
+  mc-ghost-2.mp3: Timopy, Misc SFX Pack, https://opengameart.org/content/misc-sfx-pack
+  mc-glass.mp3: medicinestorm, Superpowers assets sound effects, https://opengameart.org/content/superpowers-assets-sound-effects
+  mc-glass-2.mp3: orsi, UnLeeched Sound Effects Pack, https://opengameart.org/content/unleeched-sound-effects-pack
+  mc-goal.mp3: mdkieran, Achievement, https://opengameart.org/content/achievement
+  mc-goal-2.mp3: flush, 16bit Success sound, https://opengameart.org/content/16bit-success-sound
+  mc-heart.mp3: bart, Heartbeat sounds, https://opengameart.org/content/heartbeat-sounds
+  mc-hit.mp3: qubodup, 37 hits/punches, https://opengameart.org/content/37-hitspunches
+  mc-hit-2.mp3: qubodup, 37 hits/punches, https://opengameart.org/content/37-hitspunches
+  mc-hmm.mp3: TinyWorlds, huh?, https://opengameart.org/content/huh
+  mc-hmm-2.mp3: troutsneeze, Dog-O SFX, https://opengameart.org/content/dog-o-sfx
+  mc-hurt.mp3: rubberduck, 80 creature SFX, https://opengameart.org/content/80-cc0-creature-sfx
+  mc-hurt-2.mp3: haeldb, Male Grunt/Yelling sounds, https://opengameart.org/content/male-gruntyelling-sounds
+  mc-land.mp3: untamedpixels, 150 Combat Sound Effects, https://opengameart.org/content/150-combat-sound-effects
+  mc-land-2.mp3: OwlishMedia, Sound Effects Pack, https://opengameart.org/content/sound-effects-pack
+  mc-lava.mp3: rubberduck, 40 water / splash / slime SFX, https://opengameart.org/content/40-cc0-water-splash-slime-sfx
+  mc-lava-2.mp3: lokif, Swamp Environment Audio, https://opengameart.org/content/swamp-environment-audio
+  mc-levelup.mp3: MouseBYTE, Chimey UI Sounds, https://opengameart.org/content/chimey-ui-sounds
+  mc-levelup-2.mp3: joth, 7 Assorted Sound Effects (Menu, Level Up), https://opengameart.org/content/7-assorted-sound-effects-menu-level-up
+  mc-lever.mp3: qubodup, 16 button clicks, https://opengameart.org/content/16-button-clicks
+  mc-lever-2.mp3: Ben Burnes, Keyboard Sounds (Mar 2021), https://abstractionmusic.com
+  mc-note-bass.mp3: Versilian Studios, VSCO 2 Community Edition, https://github.com/sgossner/VSCO-2-CE
+  mc-note-bass-2.mp3: Versilian Studios, VSCO 2 Community Edition, https://github.com/sgossner/VSCO-2-CE
+  mc-note-bell.mp3: Versilian Studios, VSCO 2 Community Edition, https://github.com/sgossner/VSCO-2-CE
+  mc-note-bell-2.mp3: Versilian Studios, VSCO 2 Community Edition, https://github.com/sgossner/VSCO-2-CE
+  mc-note-harp.mp3: Versilian Studios, VSCO 2 Community Edition, https://github.com/sgossner/VSCO-2-CE
+  mc-note-harp-2.mp3: Versilian Studios, VSCO 2 Community Edition, https://github.com/sgossner/VSCO-2-CE
+  mc-pickup.mp3: orsi, UnLeeched Sound Effects Pack, https://opengameart.org/content/unleeched-sound-effects-pack
+  mc-pickup-2.mp3: rubberduck, 80 RPG SFX, https://opengameart.org/content/80-cc0-rpg-sfx
+  mc-piston-in.mp3: Team Forbidden and Vehicle, Warfork sounds and Fantasy Sound Effects (Tinysized SFX), https://github.com/TeamForbiddenLLC
+  mc-piston-out.mp3: Vehicle and Team Forbidden, Fantasy Sound Effects (Tinysized SFX) and Warfork sounds, https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx
+  mc-place.mp3: rubberduck, 80 RPG SFX, https://opengameart.org/content/80-cc0-rpg-sfx
+  mc-place-2.mp3: Spring Spring, Various Sound Effects, https://opengameart.org/content/various-sound-effects-0
+  mc-place-wood.mp3: rubberduck, 75 breaking / falling / hit sfx, https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+  mc-place-wood-2.mp3: Kenney, Impact Sounds, https://kenney.nl/assets/impact-sounds
+  mc-portal.mp3: Versilian Studios, VSCO 2 Community Edition, https://github.com/sgossner/VSCO-2-CE
+  mc-portal-2.mp3: rubberduck, 50 Sci-Fi SFX, https://opengameart.org/content/50-cc0-sci-fi-sfx
+  mc-portal-go.mp3: Spring Spring, Cugzilia II Prototype Sound Effects, https://opengameart.org/content/cugzilia-ii-prototype-sound-effects
+  mc-portal-go-2.mp3: Spring Spring, Various Sound Effects, https://opengameart.org/content/various-sound-effects-0
+  mc-potion.mp3: orsi, UnLeeched Sound Effects Pack, https://opengameart.org/content/unleeched-sound-effects-pack
+  mc-rail.mp3: Ben Burnes, Chairmat, https://abstractionmusic.com
+  mc-rail-2.mp3: Ben Burnes, Retail Therapy Sample Pack, https://abstractionmusic.com
+  mc-roar.mp3: CaveboyTup, Wolf Monster Sound, https://opengameart.org/content/wolf-monster-sound
+  mc-roar-2.mp3: Roars Games, NHFEA: Sound, https://opengameart.org/content/nhfea-sound
+  mc-rocket.mp3: SubspaceAudio, 512 Sound Effects (8-bit style), https://opengameart.org/content/512-sound-effects-8-bit-style
+  mc-saved.mp3: Spring Spring, Magic Words + Healing Sound Effect, https://opengameart.org/content/magic-words-healing-sound-effect
+  mc-shield.mp3: Kenney, Impact Sounds, https://kenney.nl/assets/impact-sounds
+  mc-shield-2.mp3: Kenney, Impact Sounds, https://kenney.nl/assets/impact-sounds
+  mc-skeleton.mp3: AntumDeluge, Bones 2, https://opengameart.org/content/bones-2
+  mc-skeleton-2.mp3: Timopy, Misc SFX Pack, https://opengameart.org/content/misc-sfx-pack
+  mc-spider.mp3: fvcalderan, Insect Sounds, https://opengameart.org/content/insect-sounds
+  mc-spider-2.mp3: fvcalderan, Insect Sounds, https://opengameart.org/content/insect-sounds
+  mc-splash.mp3: Peludo, Water Splash and sand footsteps, https://opengameart.org/content/water-splash-and-sand-footsteps
+  mc-splash-2.mp3: rubberduck, 40 water / splash / slime SFX, https://opengameart.org/content/40-cc0-water-splash-slime-sfx
+  mc-step-grass.mp3: qubodup, Fantozzi's Footsteps (Grass/Sand & Stone), https://opengameart.org/content/fantozzis-footsteps-grasssand-stone
+  mc-step-grass-2.mp3: Kenney, Impact Sounds, https://kenney.nl/assets/impact-sounds
+  mc-step-stone.mp3: qubodup, Fantozzi's Footsteps (Grass/Sand & Stone), https://opengameart.org/content/fantozzis-footsteps-grasssand-stone
+  mc-sword.mp3: qubodup, Swish - bamboo stick weapon swhoshes, https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes
+  mc-sword-2.mp3: Vehicle, Fantasy Weapons and Apparel SFX Library, https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library
+  mc-teleport.mp3: Spring Spring, Cugzilia Sound Effects (WIP), https://opengameart.org/content/cugzilia-sound-effects-wip
+  mc-thunder.mp3: Fugue State Audio, Drum samples, https://github.com/stargatedaw/stargate-sample-pack
+  mc-thunder-2.mp3: Ben Burnes, Chairmat, https://abstractionmusic.com
+  mc-toolbreak.mp3: rubberduck, 75 breaking / falling / hit sfx, https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+  mc-wool.mp3: Kenney, RPG Audio, https://kenney.nl/assets/rpg-audio
+  mc-wool-2.mp3: Kenney, RPG Audio, https://kenney.nl/assets/rpg-audio
+  mc-xp.mp3: Timopy, Misc SFX Pack, https://opengameart.org/content/misc-sfx-pack
+  mc-xp-2.mp3: AntumDeluge, Children's Xylophone, https://opengameart.org/content/childrens-xylophone
+  mc-zombie.mp3: artisticdude, Zombies Sound Pack, https://opengameart.org/content/zombies-sound-pack
+  mc-zombie-2.mp3: artisticdude, Zombies Sound Pack, https://opengameart.org/content/zombies-sound-pack
+  me-airhorn.mp3: Pól, Freesound, https://freesound.org/people/P%C3%B3l/sounds/385922/
+  me-airhorn-2.mp3: jacksonacademyashmore, Freesound, https://freesound.org/people/jacksonacademyashmore/sounds/414208/
+  me-angels.mp3: Versilian Studios, VSCO 2 Community Edition, https://github.com/sgossner/VSCO-2-CE
+  me-bleep.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  me-boing.mp3: magnuswaker, Freesound, https://freesound.org/people/magnuswaker/sounds/540790/
+  me-boing-2.mp3: rubberduck, 100 SFX, https://opengameart.org/content/100-cc0-sfx
+  me-bonk.mp3: Kenney, RPG Audio, https://kenney.nl/assets/rpg-audio
+  me-boom.mp3: Kenney (kenney.nl), CC0; credit optional and Versilian Studios, Freesound and VSCO 2 Community Edition, https://kenney.nl/assets/sci-fi-sounds
+  me-boom-2.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  me-crickets.mp3: Wolfgang_, Crickets Ambient Noise - loopable, https://opengameart.org/content/crickets-ambient-noise-loopable
+  me-crickets-2.mp3: lokif, Swamp Environment Audio, https://opengameart.org/content/swamp-environment-audio
+  me-dramatic.mp3: Versilian Studios, VSCO 2 Community Edition, https://github.com/sgossner/VSCO-2-CE
+  me-drumroll.mp3: Versilian Studios, VSCO 2 Community Edition, https://github.com/sgossner/VSCO-2-CE
+  me-drumroll-2.mp3: HoBoTrails, Freesound, https://freesound.org/people/HoBoTrails/sounds/424927/
+  me-dundun.mp3: Versilian Studios, VSCO 2 Community Edition, https://github.com/sgossner/VSCO-2-CE
+  me-fart.mp3: Ben Burnes, 2HTC Samples Vol 4, https://abstractionmusic.com
+  me-fart-2.mp3: troutsneeze, Dog-O SFX, https://opengameart.org/content/dog-o-sfx
+  me-honk.mp3: AntumDeluge, Bicycle Sounds, https://opengameart.org/content/bicycle-sounds
+  me-honk-2.mp3: m1chiboi, beansjam mobile soundpack by m1chiboi, https://opengameart.org/content/beansjam-mobile-soundpack-by-m1chiboi
+  me-mystery.mp3: Versilian Studios, VSCO 2 Community Edition, https://github.com/sgossner/VSCO-2-CE
+  me-nope.mp3: shiru8bit, ZX Spectrum beeper sound effects, https://opengameart.org/content/zx-spectrum-beeper-sound-effects
+  me-over.mp3: 0new4y, Game Over Trumpet SFX, https://opengameart.org/content/game-over-trumpet-sfx
+  me-over-2.mp3: den_yes, Game Over Sound(Old School), https://opengameart.org/content/game-over-soundold-school
+  me-right.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  me-right-2.mp3: orsi, UnLeeched Sound Effects Pack, https://opengameart.org/content/unleeched-sound-effects-pack
+  me-rimshot.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  me-rimshot-2.mp3: Vein_Adams, Freesound, https://freesound.org/people/Vein_Adams/sounds/713649/
+  me-scamper.mp3: Versilian Studios, VSCO 2 Community Edition, https://github.com/sgossner/VSCO-2-CE
+  me-scamper-2.mp3: Versilian Studios, VSCO 2 Community Edition, https://github.com/sgossner/VSCO-2-CE
+  me-scratch.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  me-scratch-2.mp3: musicvision31, Freesound, https://freesound.org/people/musicvision31/sounds/431780/
+  me-siren.mp3: crazyduckgames, Soundpack 04, https://opengameart.org/content/soundpack-04
+  me-siren-2.mp3: crazyduckgames, Soundpack 04, https://opengameart.org/content/soundpack-04
+  me-slide-down.mp3: Ben Burnes, Slide Whistle (Aug 2021), https://abstractionmusic.com
+  me-slide-up.mp3: Ben Burnes, Slide Whistle (Aug 2021), https://abstractionmusic.com
+  me-slide-up-2.mp3: Ben Burnes, Slide Whistle (Aug 2021), https://abstractionmusic.com
+  me-squeak.mp3: bart, Squeak toy sounds, https://opengameart.org/content/squeak-toy-sounds
+  me-squeak-2.mp3: bart, Squeak toy sounds, https://opengameart.org/content/squeak-toy-sounds
+  me-tada.mp3: Versilian Studios, VSCO 2 Community Edition, https://github.com/sgossner/VSCO-2-CE
+  me-tada-2.mp3: plasterbrain, Freesound, https://freesound.org/people/plasterbrain/sounds/397355/
+  me-tapestop.mp3: Fugue State Audio, Drum samples, https://github.com/stargatedaw/stargate-sample-pack
+  me-tension.mp3: bart, Ticking clock., https://opengameart.org/content/ticking-clock
+  me-trombone.mp3: kirbydx, Freesound, https://freesound.org/people/kirbydx/sounds/175409/
+  me-trombone-2.mp3: Versilian Studios, VSCO 2 Community Edition, https://github.com/sgossner/VSCO-2-CE
+  me-win.mp3: Fupi, Win Jingle, https://opengameart.org/content/win-jingle
+  me-wrong.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  me-wrong-2.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  mechanical-lock-heavy.mp3: OwlishMedia, 202 More Sound Effects, https://opengameart.org/content/202-more-sound-effects
+  mechanical-lock-heavy-2.mp3: OwlishMedia, 202 More Sound Effects, https://opengameart.org/content/202-more-sound-effects
+  mechanical-ratchet-heavy.mp3: Ben Burnes, Smol Mechanisms (May 2021), https://abstractionmusic.com
+  mechanical-ratchet-heavy-2.mp3: Ben Burnes, Smol Mechanisms (May 2021), https://abstractionmusic.com
+  mechanical-shutter-heavy.mp3: OwlishMedia, 202 More Sound Effects, https://opengameart.org/content/202-more-sound-effects
+  mechanical-shutter-heavy-2.mp3: OwlishMedia, 202 More Sound Effects, https://opengameart.org/content/202-more-sound-effects
+  mechanical-switch-heavy.mp3: laleksic, Various Sound Effects, https://opengameart.org/content/various-sound-effects
+  mechanical-switch-heavy-2.mp3: laleksic, Various Sound Effects, https://opengameart.org/content/various-sound-effects
+  money-coin-drop.mp3: artisticdude, RPG Sound Pack, https://opengameart.org/content/rpg-sound-pack
+  money-coin-drop-2.mp3: Enci23, Coin sounds, https://opengameart.org/content/coin-sounds-1
+  money-coin-spin.mp3: Vehicle, Fantasy Accessory SFX Library, https://opengameart.org/content/fantasy-accessory-sfx-library
+  money-coin-spin-2.mp3: Vehicle, Fantasy Accessory SFX Library, https://opengameart.org/content/fantasy-accessory-sfx-library
+  money-coins-pour.mp3: Fugue State Audio, Drum samples, https://github.com/stargatedaw/stargate-sample-pack
+  money-coins-pour-2.mp3: rubberduck, 80 RPG SFX, https://opengameart.org/content/80-cc0-rpg-sfx
+  money-notes.mp3: Kenney, Casino Audio, https://kenney.nl/assets/casino-audio
+  money-notes-2.mp3: Kenney, Casino Audio, https://kenney.nl/assets/casino-audio
+  money-register.mp3: Spring Spring and Soundza, Cugzilia II Prototype Sound Effects and SoundKit, https://opengameart.org/content/cugzilia-ii-prototype-sound-effects
+  money-register-2.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  move-bounce.mp3: Ben Burnes, Retail Therapy Sample Pack, https://abstractionmusic.com
+  move-spin.mp3: Ben Burnes, Organic Wooshes, https://abstractionmusic.com
+  move-spin-2.mp3: Ben Burnes, Organic Wooshes, https://abstractionmusic.com
+  move-spring.mp3: rubberduck, 100 SFX, https://opengameart.org/content/100-cc0-sfx
+  move-spring-2.mp3: Ben Burnes, Smol Mechanisms (May 2021), https://abstractionmusic.com
+  move-zoom-in.mp3: The Motion Monkey, Retro Arcade Sounds, http://www.themotionmonkey.co.uk/free-resources/retro-arcade-sounds/
+  move-zoom-out.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  move-zoom-out-2.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  notification-alert-clear.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  notification-alert-clear-2.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  notification-attention-clear.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  notification-attention-clear-2.mp3: MedicineStorm, Superpowers assets sound effects, https://opengameart.org/content/superpowers-assets-sound-effects
+  notification-error-clear.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  notification-error-clear-2.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  notification-failure-deflate.mp3: Ben Burnes, Slide Whistle (Aug 2021), https://abstractionmusic.com
+  notification-failure-fall.mp3: Versilian Studios, VSCO 2 Community Edition, https://github.com/sgossner/VSCO-2-CE
+  notification-failure-low.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  notification-failure-wobble.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  notification-message-in-clear.mp3: LegitCheese, Freesound, https://freesound.org/people/LegitCheese/sounds/571513/
+  notification-message-in-clear-2.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  notification-message-out-clear.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  notification-success-bubble.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  notification-success-bubble-2.mp3: Kenney, Interface Sounds, https://kenney.nl/assets/interface-sounds
+  notification-success-chime.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  notification-success-chime-2.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  notification-success-ding-ding.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  notification-success-ding-ding-2.mp3: Spring Spring, Power-Up Sound Effects, https://opengameart.org/content/power-up-sound-effects
+  notification-success-fanfare.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  notification-success-pluck.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  notification-success-sparkle.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  notification-success-sparkle-2.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  notification-success-warm.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  notification-success-warm-2.mp3: EZduzziteh, Positive Sound, https://opengameart.org/content/positive-sound
+  oa-dream.mp3: Versilian Studios, VSCO 2 Community Edition, https://github.com/sgossner/VSCO-2-CE
+  oa-dream-2.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  oa-rewind.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  oa-rewind-2.mp3: kasa90, Freesound, https://freesound.org/people/kasa90/sounds/174363/
+  oa-sparkle.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  oa-sparkle-2.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  oa-spell.mp3: Mekaal, Robotic Transformations, https://opengameart.org/content/robotic-transformations
+  oa-spell-2.mp3: JaggedStone, Magic Spell SFX, https://opengameart.org/content/magic-spell-sfx
+  od-alert.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  od-ding.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  od-ding-2.mp3: rubberduck, 100 SFX, https://opengameart.org/content/100-cc0-sfx
+  od-idea.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  od-sub.mp3: rubberduck, 100 SFX, https://opengameart.org/content/100-cc0-sfx
+  od-sub-2.mp3: laleksic, Various Sound Effects, https://opengameart.org/content/various-sound-effects
+  oe-camera.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  oe-camera-2.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  oe-knock.mp3: rubberduck, 100 SFX #2, https://opengameart.org/content/100-cc0-sfx-2
+  oe-knock-2.mp3: rubberduck and qubodup, 75 breaking / falling / hit sfx and Door open, door close, https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+  oe-rain.mp3: rubberduck, 40 water / splash / slime SFX, https://opengameart.org/content/40-cc0-water-splash-slime-sfx
+  oe-rain-2.mp3: Kresiek The Furry, AMB Rain Loop 1, https://opengameart.org/content/amb-rain-loop-1
+  oe-steps.mp3: mikeask, Steps in wood floor, https://opengameart.org/content/steps-in-wood-floor
+  oe-steps-2.mp3: HaelDB, Random Sounds Samples, https://opengameart.org/content/random-sounds-samples
+  oe-wind.mp3: Bashar3A, Mild Wind Background Noise, https://opengameart.org/content/mild-wind-background-noise
+  oe-wind-2.mp3: IgnasD, Wind, https://opengameart.org/content/wind
+  oh-braam.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  oh-metal.mp3: Versilian Studios and pauliuw and Kenney (kenney.nl), CC0; credit optional, VSCO 2 Community Edition and Hit sounds and Freesound, https://github.com/sgossner/VSCO-2-CE
+  oh-metal-2.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  oh-punch.mp3: phoenix1291, SFX: The Ultimate 2017 16 bit Mini pack, https://opengameart.org/content/sfx-the-ultimate-2017-16-bit-mini-pack
+  oh-trailer.mp3: deleted_user_3277771, Freesound, https://freesound.org/people/deleted_user_3277771/sounds/177242/
+  oh-trailer-2.mp3: qubodup, Freesound, https://freesound.org/people/qubodup/sounds/222517/
+  op-click.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  op-click-2.mp3: adh.dreaming, Freesound, https://freesound.org/people/adh.dreaming/sounds/671105/
+  op-cork.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  op-cork-2.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  op-drop.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  op-drop-2.mp3: vehicle, Fantasy Sound Effects (Tinysized SFX), https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx
+  op-pop.mp3: Sadiquecat, Freesound, https://freesound.org/people/Sadiquecat/sounds/824189/
+  or-down.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  or-down-2.mp3: subspaceaudio, 512 Sound Effects (8-bit style), https://opengameart.org/content/512-sound-effects-8-bit-style
+  or-drums.mp3: Versilian Studios, VSCO 2 Community Edition, https://github.com/sgossner/VSCO-2-CE
+  or-tension.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  or-tension-2.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  ot-beeps.mp3: OwlishMedia, 8-Bit Sound Effect Pack, https://opengameart.org/content/8-bit-sound-effect-pack
+  ot-beeps-2.mp3: Kenney (kenney.nl), CC0; credit optional, Freesound, https://kenney.nl/assets/sci-fi-sounds
+  ot-coin.mp3: lukerustltd, 10 8bit coin sounds, https://opengameart.org/content/10-8bit-coin-sounds
+  ot-coin-2.mp3: phoenix1291, Sound effects Mini Pack1.5, https://opengameart.org/content/sound-effects-mini-pack15
+  ot-crash.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  ot-crash-2.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  ot-jump.mp3: Kenney, Digital Audio, https://kenney.nl/assets/digital-audio
+  ot-jump-2.mp3: Weissnix, Assorted SFX, https://opengameart.org/content/assorted-sfx
+  ot-laser.mp3: Kenney, Sci-fi Sounds, https://kenney.nl/assets/sci-fi-sounds
+  ot-laser-2.mp3: Kenney, Sci-fi Sounds, https://kenney.nl/assets/sci-fi-sounds
+  ot-power.mp3: Kenney, Digital Audio, https://kenney.nl/assets/digital-audio
+  ot-power-2.mp3: rubberduck, 50 retro / synth SFX, https://opengameart.org/content/50-cc0-retro-synth-sfx
+  ot-radar.mp3: Spiceman, Sonar Ping, https://opengameart.org/content/sonar-ping
+  ow-air.mp3: qubodup, Freesound, https://freesound.org/people/qubodup/sounds/60013/
+  ow-big.mp3: florianreichelt, Freesound, https://freesound.org/people/florianreichelt/sounds/683096/
+  ow-big-2.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  ow-blade.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  ow-blade-2.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  ow-double.mp3: qubodup, Swish - bamboo stick weapon swhoshes, https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes
+  ow-double-2.mp3: Spring Spring, Cugzilia II Prototype Sound Effects, https://opengameart.org/content/cugzilia-ii-prototype-sound-effects
+  oy-blip.mp3: Sky_Motion, Freesound, https://freesound.org/people/Sky_Motion/sounds/416777/
+  oy-type.mp3: Cassie-OrbitGames and Soundza, Typewriter sounds and SoundKit, https://opengameart.org/content/typewriter-sounds
+  phone-ring-classic.mp3: OwlishMedia, Sound Effects Pack, https://opengameart.org/content/sound-effects-pack
+  phone-ring-classic-2.mp3: cyberdyne, Crank movie telephone ringtone, https://opengameart.org/content/crank-movie-telephone-ringtone
+  phone-ring-modern.mp3: OwlishMedia, 8-Bit Sound Effect Pack, https://opengameart.org/content/8-bit-sound-effect-pack
+  phone-vibrate-table.mp3: j_hyde, Joes_sound_collection_2022, https://opengameart.org/content/joessoundcollection2022
+  pop-large-bubble.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  pop-large-bubble-2.mp3: BMacZero, Bubble Sound Effects, https://opengameart.org/content/bubble-sound-effects
+  pop-large-in.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  pop-large-in-2.mp3: cogitollc, Pop sounds, https://opengameart.org/content/pop-sounds
+  pop-large-out.mp3: cogitollc, Pop sounds, https://opengameart.org/content/pop-sounds
+  pop-large-out-2.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  pop-medium-bubble.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  pop-medium-bubble-2.mp3: rubberduck, 40 water / splash / slime SFX, https://opengameart.org/content/40-cc0-water-splash-slime-sfx
+  pop-medium-in.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  pop-medium-in-2.mp3: Breviceps, Freesound, https://freesound.org/people/Breviceps/sounds/447910/
+  pop-small-bubble.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  pop-small-in.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  pop-small-in-2.mp3: ethernel0, Freesound, https://freesound.org/people/ethernel0/sounds/776016/
+  props-box-open.mp3: yd, Platformer Sounds: Terminal, Interaction, Door, Shots, Bang and Footsteps, https://opengameart.org/content/platformer-sounds-terminal-interaction-door-shots-bang-and-footsteps
+  props-box-open-2.mp3: Ben Burnes, Retail Therapy Sample Pack, https://abstractionmusic.com
+  props-doorbell.mp3: qubodup, Doorbell ring, https://opengameart.org/content/doorbell-ring
+  props-doorbell-2.mp3: frosty ham, Doorbell, https://opengameart.org/content/doorbell
+  props-drip.mp3: angeloyazar, Object Dropping into Water, https://opengameart.org/content/object-dropping-into-water-0
+  props-drip-2.mp3: garsipal, Ambient sounds, https://github.com/redeclipse
+  props-page-turn.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  props-scissors.mp3: sinny, various scissors, https://opengameart.org/content/various-scissors
+  props-scissors-2.mp3: Ben Burnes, Smol Mechanisms (May 2021), https://abstractionmusic.com
+  props-shop-bell.mp3: AntumDeluge, Bicycle Sounds, https://opengameart.org/content/bicycle-sounds
+  props-shop-bell-2.mp3: n4, Basic Sound Effects, https://opengameart.org/content/basic-sound-effects
+  props-splash.mp3: fvcalderan, 25 sounds from Avalanche minigame, https://opengameart.org/content/25-sounds-from-avalanche-minigame
+  props-splash-2.mp3: rubberduck, 40 water / splash / slime SFX, https://opengameart.org/content/40-cc0-water-splash-slime-sfx
+  props-tape.mp3: Ben Burnes, Toolbox Rummaging (Sept 2021), https://abstractionmusic.com
+  props-tape-2.mp3: Ben Burnes, Toolbox Rummaging (Sept 2021), https://abstractionmusic.com
+  props-zip.mp3: AntumDeluge, Zipper, https://opengameart.org/content/zipper
+  reverse-whoosh-long-strong.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  reverse-whoosh-long-strong-2.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  reverse-whoosh-medium-strong.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  reverse-whoosh-medium-strong-2.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  reverse-whoosh-short-strong.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  reverse-whoosh-short-strong-2.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  riser-1s-strong.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  riser-1s-strong-2.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  riser-2s-strong.mp3: syntheffects, Freesound, https://freesound.org/people/syntheffects/sounds/685256/
+  riser-2s-strong-2.mp3: BeaconStudio, Freesound, https://freesound.org/people/BeaconStudio/sounds/859482/
+  riser-4s-soft.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  riser-4s-soft-2.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  riser-4s-strong.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  riser-4s-strong-2.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  shimmer-long-bright.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  shimmer-long-bright-2.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  shimmer-long-soft.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  shimmer-long-sparkle.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  shimmer-medium-sparkle.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  shimmer-short-sparkle.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  sting-airy-long.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  sting-airy-long-2.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  sting-airy-short.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  sting-airy-short-2.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  sting-bold-long.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  sting-bold-long-2.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  sting-bold-short.mp3: Kenney, Music Jingles, https://kenney.nl/assets/music-jingles
+  sting-bright-long.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  sting-bright-long-2.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  sting-bright-short.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  sting-bright-short-2.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  sting-playful-short.mp3: Kenney, Music Jingles, https://kenney.nl/assets/music-jingles
+  sting-playful-short-2.mp3: Kenney, Music Jingles, https://kenney.nl/assets/music-jingles
+  sting-tech-short.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  sting-warm-short.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  swipe-fast-firm.mp3: florianreichelt, Freesound, https://freesound.org/people/florianreichelt/sounds/683101/
+  swipe-medium-firm.mp3: qubodup, Swish - bamboo stick weapon swhoshes, https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes
+  swipe-medium-firm-2.mp3: LilMati, Freesound, https://freesound.org/people/LilMati/sounds/702773/
+  swipe-slow-firm.mp3: qubodup, Swish - bamboo stick weapon swhoshes, https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes
+  swipe-slow-firm-2.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  swish-hard.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  swish-hard-2.mp3: qubodup, Swish - bamboo stick weapon swhoshes, https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes
+  swish-soft.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  swish-soft-2.mp3: qubodup, Swish - bamboo stick weapon swhoshes, https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes
+  time-alarm.mp3: wobbleboxx, Level up, power up, Coin get (13 Sounds), https://opengameart.org/content/level-up-power-up-coin-get-13-sounds
+  time-clock.mp3: AntumDeluge, Ticking Clock, https://opengameart.org/content/ticking-clock-0
+  time-clock-fast.mp3: OwlishMedia, Sound Effects Pack, https://opengameart.org/content/sound-effects-pack
+  time-countdown.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  time-countdown-2.mp3: kheetor, Race Start Countdown, https://opengameart.org/content/race-start-countdown
+  time-stopwatch.mp3: cemkalyoncu and rubberduck, Tick and Tock and 100 SFX, https://opengameart.org/content/tick-and-tock
+  time-stopwatch-2.mp3: BMacZero, Clock Wind Sounds, https://opengameart.org/content/clock-wind-sounds
+  tone-ding-high.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  tone-ding-high-2.mp3: cabled_mess, Freesound, https://freesound.org/people/cabled_mess/sounds/349504/
+  tone-ding-low.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  tone-ding-low-2.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  tone-ding-mid.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  transform-deflate.mp3: 0new4y, Compressed Gas Leak SFX, https://opengameart.org/content/compressed-gas-leak-sfx
+  transform-deflate-2.mp3: Spring Spring, Cugzilia II Prototype Sound Effects, https://opengameart.org/content/cugzilia-ii-prototype-sound-effects
+  transform-empty.mp3: Spring Spring, Various Sound Effects, https://opengameart.org/content/various-sound-effects-0
+  transform-empty-2.mp3: Baŝto, NES Sounds, https://opengameart.org/content/nes-sounds
+  transform-fill.mp3: vehicle, Fantasy Sound Effects (Tinysized SFX), https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx
+  transform-grow.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  transform-grow-2.mp3: OwlishMedia, 8-Bit Sound Effect Pack, https://opengameart.org/content/8-bit-sound-effect-pack
+  transform-inflate.mp3: AntumDeluge, Balloon Sounds, https://opengameart.org/content/balloon-sounds
+  transform-morph.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  transform-morph-2.mp3: OwlishMedia, 8-Bit Sound Effect Pack, https://opengameart.org/content/8-bit-sound-effect-pack
+  transform-shrink.mp3: wobbleboxx, Level up, power up, Coin get (13 Sounds), https://opengameart.org/content/level-up-power-up-coin-get-13-sounds
+  transform-shrink-2.mp3: Robin Lamb, UI Sound Effects (Button Clicks, User Feedback, Notifications), https://opengameart.org/content/ui-sound-effects-button-clicks-user-feedback-notifications
+  transform-stretch.mp3: Kenney, RPG Audio, https://kenney.nl/assets/rpg-audio
+  whoosh-fast-hard.mp3: medicinestorm, Superpowers assets sound effects, https://opengameart.org/content/superpowers-assets-sound-effects
+  whoosh-fast-soft.mp3: Sadiquecat, Freesound, https://freesound.org/people/Sadiquecat/sounds/816262/
+  whoosh-fast-soft-2.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  whoosh-medium-hard.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  whoosh-medium-hard-2.mp3: Ogrebane, Battle Sound Effects, https://opengameart.org/content/battle-sound-effects
+  whoosh-medium-soft.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  whoosh-medium-soft-2.mp3: Almitory, Air Woosh Move, https://opengameart.org/content/air-woosh-move
+  whoosh-slow-hard.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  whoosh-slow-hard-2.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  whoosh-slow-soft.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  whoosh-slow-soft-2.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  writing-chalk-write.mp3: sinny, drawing with chalk, https://opengameart.org/content/drawing-with-chalk
+  writing-chalk-write-2.mp3: sinny, drawing with chalk, https://opengameart.org/content/drawing-with-chalk
+  writing-eraser.mp3: AntumDeluge, Pencil Sounds, https://opengameart.org/content/pencil-sounds
+  writing-highlighter.mp3: Ben Burnes, Books Paper Writing (Jan 2021), https://abstractionmusic.com
+  writing-marker-tick.mp3: Ben Burnes, Books Paper Writing (Jan 2021), https://abstractionmusic.com
+  writing-marker-write.mp3: Ben Burnes, Books Paper Writing (Jan 2021), https://abstractionmusic.com
+  writing-pen-write.mp3: Ben Burnes, Books Paper Writing (Jan 2021), https://abstractionmusic.com
+  writing-pen-write-2.mp3: Ben Burnes, Books Paper Writing (Jan 2021), https://abstractionmusic.com
+  writing-pencil-draw.mp3: OwlishMedia, Sound Effects Pack, https://opengameart.org/content/sound-effects-pack
+  writing-pencil-draw-2.mp3: Ben Burnes, Books Paper Writing (Jan 2021), https://abstractionmusic.com
+  writing-scribble.mp3: Ben Burnes, Books Paper Writing (Jan 2021), https://abstractionmusic.com
+  writing-scribble-2.mp3: Ben Burnes, Books Paper Writing (Jan 2021), https://abstractionmusic.com
+  zip-in-hard.mp3: The Motion Monkey, Retro Arcade Sounds, http://www.themotionmonkey.co.uk/free-resources/retro-arcade-sounds/
+  zip-in-hard-2.mp3: Soundza, SoundKit, https://soundza.com/soundkit
+  zip-out-hard.mp3: The Motion Monkey, Retro Arcade Sounds, http://www.themotionmonkey.co.uk/free-resources/retro-arcade-sounds/
+  zip-out-hard-2.mp3: Soundza, SoundKit, https://soundza.com/soundkit
